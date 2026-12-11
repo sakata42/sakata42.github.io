@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orion Sandbox Enhanced — GameHub</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#090c12;color:#f4f6fb;font:14px/1.45 system-ui,Segoe UI,Arial;overflow:hidden}.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#111722;border-bottom:1px solid #263044}.top strong{font-size:15px}.top span{color:#9ba8bd}.actions{display:flex;gap:8px}button,a{border:1px solid #34425a;border-radius:8px;background:#1a2535;color:#f4f6fb;padding:8px 12px;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#26364b}main{height:calc(100% - 52px);display:flex;align-items:center;justify-content:center;padding:12px}.stage{width:min(100%,125vh);height:min(100%,80vw);aspect-ratio:5/4;position:relative;background:#000;border:1px solid #29364a;border-radius:10px;overflow:hidden}#player{width:100%;height:100%}#player ruffle-player{width:100%;height:100%}.hint{position:absolute;inset:auto 0 0;padding:7px 12px;background:#111a;color:#aab5c5;text-align:center;pointer-events:none;font-size:12px}
+</style>
+<script>window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={autoplay:'on',unmuteOverlay:'hidden',splashScreen:false,backgroundColor:'#000000',scale:'showAll',forceScale:true,letterbox:'on'};</script>
+<script src="https://unpkg.com/@ruffle-rs/ruffle@latest"></script>
+</head>
+<body>
+<header class="top"><div><strong>Orion Sandbox Enhanced</strong> <span>· Flash / Ruffle</span></div><div class="actions"><a href="https://www.flashplayer.ru/play_39465.php" target="_blank" rel="noopener">Источник</a><button id="full">На весь экран</button></div></header>
+<main><section class="stage" id="stage"><div id="player"></div><div class="hint" id="hint">Загрузка Flash-игры… первый запуск может занять некоторое время.</div></section></main>
+<script>
+(async()=>{const hint=document.getElementById('hint');try{if(!window.RufflePlayer)throw new Error('Не удалось загрузить Ruffle. Проверьте подключение к интернету.');const ruffle=window.RufflePlayer.newest();const player=ruffle.createPlayer();player.style.width='100%';player.style.height='100%';document.getElementById('player').appendChild(player);await player.load('https://img-hws.y8.com/cloud/v2-y8-flash-games-001/contents/item_versions/flash_games/85109/original/orion_sandbox_enhanced.swf');hint.remove();document.getElementById('full').onclick=()=>{const stage=document.getElementById('stage');if(stage.requestFullscreen)stage.requestFullscreen();};}catch(e){hint.textContent='Не удалось запустить игру: '+e.message;}})();
+</script>
+</body></html>
