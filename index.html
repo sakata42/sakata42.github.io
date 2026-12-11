@@ -218,7 +218,7 @@ function closeGame(){
  if(currentBlobUrl){URL.revokeObjectURL(currentBlobUrl);currentBlobUrl=''}
  document.body.style.overflow='';
 }
-$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;render()});
+$('search').addEventListener('input',()=>{activeFilter='all';render()});$('sort').addEventListener('change',render);$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;render()});
 $('close').onclick=closeGame;$('gtaModeClose').onclick=()=>{$('gtaModeOverlay').classList.remove('show');document.body.style.overflow=''};document.querySelectorAll('[data-gta-mode]').forEach(b=>b.addEventListener('click',()=>launchGta5(b.dataset.gtaMode)));$('gtaModeOverlay').addEventListener('click',e=>{if(e.target===$('gtaModeOverlay')){$('gtaModeOverlay').classList.remove('show');document.body.style.overflow=''}});$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeGame()});$('full').onclick=()=>{$('frame').requestFullscreen?.()};$('newTab').onclick=()=>{if(currentBlobUrl)window.open(currentBlobUrl,'_blank','noopener');else if(currentUrl)window.open(currentUrl,'_blank','noopener')};$('settings').onclick=()=>alert('GameHub Local\nКаталог загружается из публичного CDN. Игры открываются во встроенном окне. Для автономной работы игровые файлы нужно скачивать отдельно.');document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGame()});load();
 </script>
 </body></html>
