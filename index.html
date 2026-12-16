@@ -107,7 +107,7 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
   <div class="rubik-dialog">
    <h2 class="rubik-title">Кубик Рубика</h2>
    <button id="rubik-fullscreen-close" type="button" aria-label="Закрыть кубик">×</button>
-   <div class="rubik-play-area"><div id="rubik-stage"></div><aside id="rubik-controls" aria-label="Управление кубиком"><div class="rubik-control-title">УПРАВЛЕНИЕ МЫШКОЙ</div><div class="rubik-control-hint">Нажми на цветную наклейку, чтобы повернуть соответствующую грань. Перетаскивай кубик за свободное место, чтобы осмотреть его с другой стороны.</div><button id="rubik-new-scramble" type="button">↻ Перемешать</button></aside></div>
+   <div class="rubik-play-area"><div id="rubik-stage"></div><aside id="rubik-controls" aria-label="Управление кубиком"><div class="rubik-control-title">УПРАВЛЕНИЕ МЫШКОЙ</div><div class="rubik-control-hint">ЛКМ: зажми и потяни по грани — она повернётся в сторону движения. ПКМ: зажми и потяни, чтобы вращать весь кубик и менять обзор.</div><button id="rubik-new-scramble" type="button">↻ Перемешать</button></aside></div>
   </div>
  </div>
   <div class="section-head"><h2>Вам может понравится</h2><span class="count" id="featuredCount"></span></div>
@@ -159,6 +159,87 @@ function makeScramble() {
   return moves.join(" ");
 }
 
+let rubikMouseCleanup = null;
+
+function installRubikMouseControls(player, attempt = 0) {
+  player.experimentalCurrentCanvases().then(canvases => {
+    if (player !== rubik) return;
+    const canvas = canvases[0];
+    if (!canvas) {
+      if (attempt < 30) setTimeout(() => installRubikMouseControls(player, attempt + 1), 180);
+      return;
+    }
+    rubikMouseCleanup?.();
+    let activeLeftDrag = null;
+    let replayingPointerUp = false;
+
+    const onPointerDown = event => {
+      if (event.button !== 0 || event.isPrimary === false) return;
+      activeLeftDrag = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        moved: false
+      };
+    };
+    const onPointerMove = event => {
+      if (!activeLeftDrag || event.pointerId !== activeLeftDrag.pointerId) return;
+      const dx = event.clientX - activeLeftDrag.x;
+      const dy = event.clientY - activeLeftDrag.y;
+      if (Math.hypot(dx, dy) >= 7) activeLeftDrag.moved = true;
+      // Left-drag is reserved for turning a face, never for orbiting the camera.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    const onPointerUp = event => {
+      if (replayingPointerUp || !activeLeftDrag || event.pointerId !== activeLeftDrag.pointerId) return;
+      const drag = activeLeftDrag;
+      activeLeftDrag = null;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      // TwistyPlayer's native press raycaster selects the exact sticker under the
+      // pointer. Replaying a stationary release there lets it perform that turn.
+      // The drag direction chooses the clockwise/counter-clockwise variant.
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      const positive = Math.abs(dx) >= Math.abs(dy) ? dx > 0 : dy < 0;
+      const replay = new PointerEvent("pointerup", {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        pointerId: drag.pointerId,
+        pointerType: event.pointerType || "mouse",
+        isPrimary: true,
+        button: drag.moved && positive ? 2 : 0,
+        buttons: 0,
+        clientX: drag.x,
+        clientY: drag.y,
+        screenX: event.screenX,
+        screenY: event.screenY
+      });
+      replayingPointerUp = true;
+      canvas.dispatchEvent(replay);
+      replayingPointerUp = false;
+    };
+    const onPointerCancel = event => {
+      if (activeLeftDrag?.pointerId === event.pointerId) activeLeftDrag = null;
+    };
+
+    canvas.addEventListener("pointerdown", onPointerDown, true);
+    canvas.addEventListener("pointermove", onPointerMove, true);
+    canvas.addEventListener("pointerup", onPointerUp, true);
+    canvas.addEventListener("pointercancel", onPointerCancel, true);
+    rubikMouseCleanup = () => {
+      canvas.removeEventListener("pointerdown", onPointerDown, true);
+      canvas.removeEventListener("pointermove", onPointerMove, true);
+      canvas.removeEventListener("pointerup", onPointerUp, true);
+      canvas.removeEventListener("pointercancel", onPointerCancel, true);
+      activeLeftDrag = null;
+    };
+  }).catch(error => console.warn("Не удалось подключить управление мышью кубика:", error));
+}
+
 function initRubik() {
   try {
     if (!stage || !overlay) throw new Error("Не найдены контейнеры кубика");
@@ -175,6 +256,7 @@ function initRubik() {
     rubik.id = "gamehub-rubik";
     rubik.setAttribute("aria-label", "Кубик Рубика: перетаскивай грани, чтобы поворачивать их");
     stage.replaceChildren(rubik);
+    installRubikMouseControls(rubik);
     // The TwistyPlayer shadow grid can collapse to zero height inside this flex modal.
     // Give its visualization chain an explicit height so the 3D canvas can render and receive drags.
     requestAnimationFrame(() => {
@@ -208,7 +290,7 @@ function closeRubik() {
   document.body.style.overflow = "";
   launchButton?.focus();
 }
-document.getElementById("rubik-new-scramble")?.addEventListener("click", () => { if (!isOpen) return; rubik?.remove(); rubik = null; initRubik(); }); document.addEventListener("keydown", event => { if (!isOpen || !rubik || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return; const face = event.key.toUpperCase(); if ("URFDLB".includes(face)) { event.preventDefault(); rubik.experimentalAddMove(face + (event.shiftKey ? "'" : "")); } });
+document.getElementById("rubik-new-scramble")?.addEventListener("click", () => { if (!isOpen) return; rubikMouseCleanup?.(); rubikMouseCleanup = null; rubik?.remove(); rubik = null; initRubik(); }); document.addEventListener("keydown", event => { if (!isOpen || !rubik || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return; const face = event.key.toUpperCase(); if ("URFDLB".includes(face)) { event.preventDefault(); rubik.experimentalAddMove(face + (event.shiftKey ? "'" : "")); } });
 launchButton?.addEventListener("click", openRubik);
 closeButton?.addEventListener("click", closeRubik);
 overlay?.addEventListener("click", event => {
