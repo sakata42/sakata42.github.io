@@ -268,7 +268,7 @@ function renderFilters(){
   const count=games.filter(g=>category(g)===c.id).length;
   const b=document.createElement('button');b.className='chip'+(activeFilter===c.id?' active':'');b.dataset.filter=c.id;b.textContent=c.icon+' '+c.name+' · '+count;root.appendChild(b);
  });
- seriesRules.forEach(rule=>{const count=games.filter(g=>rule.re.test(g.name||'')).length;if(count<2)return;const key='series:'+slugifySeries(rule.name);const b=document.createElement('button');b.className='chip'+(activeFilter===key?' active':'');b.dataset.filter=key;b.textContent=rule.icon+' '+rule.name+' · '+count;root.appendChild(b);});
+ // Серии игр не являются фильтрами категорий: они отображаются раскрывающимися группами внутри «Все игры».
 }
 const POPULARITY_RULES=[
  {score:1000,re:/grand theft auto|\bgta\b|minecraft|super mario|mario kart|pokemon|fortnite|roblox|call of duty|counter[- ]strike|league of legends|among us|sonic the hedgehog|tetris|angry birds/i},
