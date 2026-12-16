@@ -1,0 +1,8 @@
+﻿Mini Hands On Cube application
+Copyright (c) 2026 Sithu Win San
+MIT License: see LICENSE.
+Source: https://github.com/PracticalSwan/Rubiks-Cube
+
+Bundled dependencies:
+- Three.js, Copyright (c) 2010-2025 three.js authors, MIT License: see THREE-LICENSE.txt.
+- cubejs-local (based on cube.js), Copyright (c) 2013-2017 Petri Lehtinen and Copyright (c) 2018 Ludovic Fernandez, MIT License: see CUBEJS-LICENSE.txt.

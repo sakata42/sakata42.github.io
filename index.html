@@ -44,12 +44,10 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 #rubik-fullscreen.open{display:flex}
 #rubik-fullscreen .rubik-dialog{position:relative;width:min(92vw,720px);height:min(88vh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(145deg,#22243a,#141620);box-shadow:0 24px 90px #000b;padding:48px 18px 22px}
 #rubik-fullscreen .rubik-title{position:absolute;top:17px;left:112px;margin:0;font-size:18px;font-weight:800}
-#rubik-stage{width:min(68vw,540px);height:min(68vh,540px);display:flex;align-items:center;justify-content:center;pointer-events:auto}.rubik-play-area{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:100%}#rubik-controls{width:142px;flex:0 0 142px;display:flex;flex-direction:column;gap:10px}#rubik-controls .rubik-control-title{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#aaa5d8;text-align:center}#rubik-controls .rubik-control-hint{font-size:12px;line-height:1.65;color:#c0c5d5;text-align:center}#rubik-controls button{min-height:40px;border:1px solid #9c8cff;border-radius:9px;background:linear-gradient(120deg,#6554d9,#3f65c9);color:#fff;font-weight:800;cursor:pointer;padding:9px 12px}#rubik-controls button:hover{filter:brightness(1.12)}
-#gamehub-rubik{width:100%;height:100%;max-width:640px;max-height:640px;background:transparent!important;touch-action:none;cursor:grab;display:block;pointer-events:auto}
-#gamehub-rubik:active{cursor:grabbing}
+#rubik-stage{width:min(92vw,900px);height:480px;max-height:70vh;overflow:hidden;position:relative;pointer-events:auto;border-radius:12px;background:#080d18}#rubik-stage iframe{display:block;width:100%;height:100%;min-height:0;border:0;background:transparent}.rubik-play-area{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 #series-home{display:none;position:fixed;top:22px;left:22px;z-index:10000;align-items:center;gap:9px;height:46px;padding:0 19px;border:1px solid #9c8cff;border-radius:12px;background:linear-gradient(120deg,#6554d9,#3f65c9);color:#fff;text-decoration:none;font-size:15px;font-weight:900;box-shadow:0 8px 28px #0009}#series-home:hover{filter:brightness(1.12)}body.series-page #series-home{display:inline-flex}#rubik-fullscreen-close{position:absolute;top:12px;right:14px;width:42px;height:42px;border:1px solid #ffffff35;border-radius:50%;background:#202437;color:#fff;font-size:25px;cursor:pointer}
 #rubik-fullscreen-close:hover{background:#343b55}
-@media(max-width:700px){.head{gap:10px;padding:12px 14px}.rubik-launch{width:112px;height:112px;flex-basis:112px}.rubik-launch svg{width:100%;height:100%}#rubik-fullscreen{padding:8px}#rubik-fullscreen .rubik-dialog{width:96vw;height:94vh;padding:48px 8px 12px;border-radius:14px}.rubik-play-area{flex-direction:column;gap:2px;overflow:auto}#rubik-stage{width:90vw;height:55vh;flex:0 0 55vh}#rubik-controls{width:min(94vw,340px);flex:0 0 auto;gap:6px}#rubik-controls button{min-height:38px;font-size:12px}#rubik-controls .rubik-control-hint{display:block;font-size:11px}#rubik-fullscreen-close{top:8px;right:8px}}
+@media(max-width:700px){.head{gap:10px;padding:12px 14px}.rubik-launch{width:112px;height:112px;flex-basis:112px}.rubik-launch svg{width:100%;height:100%}#rubik-fullscreen{padding:8px}#rubik-fullscreen .rubik-dialog{width:96vw;height:94vh;padding:48px 8px 12px;border-radius:14px}.rubik-play-area{flex-direction:column;gap:2px;overflow:auto}#rubik-stage{width:94vw;height:min(480px,70vh);max-height:70vh;flex:0 0 auto}#rubik-stage iframe{height:100%;min-height:0}#rubik-fullscreen-close{top:8px;right:8px}}
 /* Popular ranking and expandable game franchises */
 .series-page-link{grid-column:1/-1;display:inline-flex;width:max-content;max-width:100%;margin:12px 0 0;padding:9px 13px;border:1px solid #7569b8;border-radius:9px;color:#d8d0ff;text-decoration:none;font-size:13px;font-weight:700}.series-page-link:hover{background:#ffffff12}
 body.series-page header,body.series-page .hero,body.series-page main>.section-head:first-of-type,body.series-page #featured,body.series-page #filters{display:none!important}body.series-page main{padding-top:24px}
@@ -108,7 +106,7 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
   <div class="rubik-dialog">
    <h2 class="rubik-title">Кубик Рубика</h2>
    <button id="rubik-fullscreen-close" type="button" aria-label="Закрыть кубик">×</button>
-   <div class="rubik-play-area"><div id="rubik-stage"></div><aside id="rubik-controls" aria-label="Управление кубиком"><div class="rubik-control-title">УПРАВЛЕНИЕ МЫШКОЙ</div><div class="rubik-control-hint">🖱 ЛКМ + движение по наклейке — поворот этой грани в сторону жеста.<br><br>🖱 ПКМ + движение в любом месте — вращение обзора.<br><br>Клавиши U R F D L B — поворот граней; Shift — обратное направление.</div><button id="rubik-new-scramble" type="button">↻ Перемешать</button></aside></div>
+   <div class="rubik-play-area"><div id="rubik-stage" aria-label="Interactive Rubik cube"></div></div>
   </div>
  </div>
   <div class="section-head"><h2>Вам может понравится</h2><span class="count" id="featuredCount"></span></div>
@@ -137,160 +135,21 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
  </div>
 </div>
 <script type="module">
-import { TwistyPlayer } from "https://cdn.cubing.net/v0/js/cubing/twisty";
-
 const stage = document.getElementById("rubik-stage");
 const overlay = document.getElementById("rubik-fullscreen");
 const closeButton = document.getElementById("rubik-fullscreen-close");
 const launchButton = document.getElementById("rubik-launch");
-let rubik = null;
 let isOpen = false;
 
-function makeScramble() {
-  const faces = ["R", "L", "U", "D", "F", "B"];
-  const suffixes = ["", "'", "2"];
-  const moves = [];
-  let previousFace = "";
-  while (moves.length < 25) {
-    const face = faces[Math.floor(Math.random() * faces.length)];
-    if (face === previousFace) continue;
-    previousFace = face;
-    moves.push(face + suffixes[Math.floor(Math.random() * suffixes.length)]);
-  }
-  return moves.join(" ");
-}
-
-let rubikMouseCleanup = null;
-
-function installRubikMouseControls(player, attempt = 0) {
-  player.experimentalCurrentCanvases().then(canvases => {
-    if (player !== rubik) return;
-    const canvas = canvases[0];
-    if (!canvas) {
-      if (attempt < 30) setTimeout(() => installRubikMouseControls(player, attempt + 1), 180);
-      return;
-    }
-    rubikMouseCleanup?.();
-    let activeLeftDrag = null;
-    let replayingPointerUp = false;
-
-    const onPointerDown = event => {
-      if (event.button !== 0 || event.isPrimary === false) return;
-      activeLeftDrag = {
-        pointerId: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
-        moved: false
-      };
-    };
-    const onPointerMove = event => {
-      if (!activeLeftDrag || event.pointerId !== activeLeftDrag.pointerId) return;
-      const dx = event.clientX - activeLeftDrag.x;
-      const dy = event.clientY - activeLeftDrag.y;
-      if (Math.hypot(dx, dy) >= 7) activeLeftDrag.moved = true;
-      // Left-drag is reserved for turning a face, never for orbiting the camera.
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    };
-    const onPointerUp = event => {
-      if (replayingPointerUp || !activeLeftDrag || event.pointerId !== activeLeftDrag.pointerId) return;
-      const drag = activeLeftDrag;
-      activeLeftDrag = null;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-
-      // TwistyPlayer's native press raycaster selects the exact sticker under the
-      // pointer. Replaying a stationary release there lets it perform that turn.
-      // The drag direction chooses the clockwise/counter-clockwise variant.
-      const dx = event.clientX - drag.x;
-      const dy = event.clientY - drag.y;
-      // Determine the turn from the actual swipe tangent around the cube's
-      // projected center. A simple "up/down = clockwise" rule is wrong:
-      // the same downward swipe must turn in opposite directions on the
-      // upper and lower halves of a face.
-      const bounds = canvas.getBoundingClientRect();
-      const rx = drag.x - (bounds.left + bounds.width / 2);
-      const ry = drag.y - (bounds.top + bounds.height / 2);
-      // Normalize both axes before measuring the swipe tangent. This keeps
-      // clockwise/counter-clockwise detection consistent on wide and tall canvases.
-      const nx = rx / Math.max(1, bounds.width);
-      const ny = ry / Math.max(1, bounds.height);
-      const ndx = dx / Math.max(1, bounds.width);
-      const ndy = dy / Math.max(1, bounds.height);
-      const rotation = nx * ndy - ny * ndx;
-      const positive = Math.abs(rotation) > 0.0005
-        ? rotation > 0
-        : (Math.abs(dx) >= Math.abs(dy) ? dx * (ry || 1) < 0 : dy * (rx || 1) > 0);
-      const replay = new PointerEvent("pointerup", {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        pointerId: drag.pointerId,
-        pointerType: event.pointerType || "mouse",
-        isPrimary: true,
-        button: drag.moved && positive ? 2 : 0,
-        buttons: 0,
-        clientX: drag.x,
-        clientY: drag.y,
-        screenX: event.screenX,
-        screenY: event.screenY
-      });
-      replayingPointerUp = true;
-      canvas.dispatchEvent(replay);
-      replayingPointerUp = false;
-    };
-    const onPointerCancel = event => {
-      if (activeLeftDrag?.pointerId === event.pointerId) activeLeftDrag = null;
-    };
-    // Prevent the browser context menu from interrupting right-button orbiting.
-    const onContextMenu = event => event.preventDefault();
-
-    canvas.addEventListener("contextmenu", onContextMenu);
-    canvas.addEventListener("pointerdown", onPointerDown, true);
-    canvas.addEventListener("pointermove", onPointerMove, true);
-    canvas.addEventListener("pointerup", onPointerUp, true);
-    canvas.addEventListener("pointercancel", onPointerCancel, true);
-    rubikMouseCleanup = () => {
-      canvas.removeEventListener("contextmenu", onContextMenu);
-      canvas.removeEventListener("pointerdown", onPointerDown, true);
-      canvas.removeEventListener("pointermove", onPointerMove, true);
-      canvas.removeEventListener("pointerup", onPointerUp, true);
-      canvas.removeEventListener("pointercancel", onPointerCancel, true);
-      activeLeftDrag = null;
-    };
-  }).catch(error => console.warn("Не удалось подключить управление мышью кубика:", error));
-}
-
 function initRubik() {
-  try {
-    if (!stage || !overlay) throw new Error("Не найдены контейнеры кубика");
-    rubik = new TwistyPlayer({
-      puzzle: "3x3x3",
-      visualization: "PG3D",
-      background: "none",
-      hintFacelets: "none",
-      controlPanel: "none",
-      experimentalDragInput: "auto",
-      experimentalMovePressInput: "basic",
-      experimentalSetupAlg: makeScramble()
-    });
-    rubik.id = "gamehub-rubik";
-    rubik.setAttribute("aria-label", "Кубик Рубика: перетаскивай грани, чтобы поворачивать их");
-    stage.replaceChildren(rubik);
-    installRubikMouseControls(rubik);
-    // The TwistyPlayer shadow grid can collapse to zero height inside this flex modal.
-    // Give its visualization chain an explicit height so the 3D canvas can render and receive drags.
-    requestAnimationFrame(() => {
-      if (!rubik?.shadow) return;
-      const layoutFix = document.createElement("style");
-      layoutFix.textContent = ".wrapper{height:100%!important;min-height:320px!important;grid-template-rows:minmax(0,1fr)!important}.visualization-wrapper{height:100%!important;min-height:320px!important}twisty-3d-scene-wrapper{height:100%!important;min-height:320px!important}";
-      rubik.shadow.append(layoutFix);
-      window.dispatchEvent(new Event("resize"));
-    });
-  } catch (error) {
-    console.error("Не удалось запустить кубик Рубика:", error);
-    if (stage) stage.textContent = "Не удалось загрузить кубик. Обнови страницу.";
-  }
+  if (!stage || stage.querySelector("iframe")) return;
+  const simulator = document.createElement("iframe");
+  simulator.title = "GameHub Rubik Cube 3x3";
+  simulator.src = "./rubik/index.html";
+  simulator.loading = "eager";
+  simulator.allow = "fullscreen; autoplay";
+  simulator.allowFullscreen = true;
+  stage.replaceChildren(simulator);
 }
 
 function openRubik() {
@@ -298,12 +157,9 @@ function openRubik() {
   isOpen = true;
   overlay.classList.add("open");
   document.body.style.overflow = "hidden";
-  // Create TwistyPlayer only after the modal is visible and has a measurable size.
-  requestAnimationFrame(() => {
-    if (!rubik) initRubik();
-    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
-  });
+  requestAnimationFrame(initRubik);
 }
+
 function closeRubik() {
   if (!isOpen) return;
   isOpen = false;
@@ -311,7 +167,7 @@ function closeRubik() {
   document.body.style.overflow = "";
   launchButton?.focus();
 }
-document.getElementById("rubik-new-scramble")?.addEventListener("click", () => { if (!isOpen) return; rubikMouseCleanup?.(); rubikMouseCleanup = null; rubik?.remove(); rubik = null; initRubik(); }); document.addEventListener("keydown", event => { if (!isOpen || !rubik || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return; const face = event.key.toUpperCase(); if ("URFDLB".includes(face)) { event.preventDefault(); rubik.experimentalAddMove(face + (event.shiftKey ? "'" : "")); } });
+
 launchButton?.addEventListener("click", openRubik);
 closeButton?.addEventListener("click", closeRubik);
 overlay?.addEventListener("click", event => {
