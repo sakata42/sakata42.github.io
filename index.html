@@ -236,36 +236,52 @@ function render(){
  $('catalog').replaceChildren();
  $('allCount').textContent=list.length+' игр';
  const seriesRules=[
-  {name:'Five Nights at Freddy’s',icon:'🐻',re:/^five nights at freddy|^fnaf\b/i},
-  {name:'Vex',icon:'🏃',re:/^vex\b/i},
-  {name:'OvO',icon:'🟣',re:/^ovo(?:\s|$)/i},
-  {name:'Moto X3M',icon:'🏍️',re:/^moto x3m/i},
-  {name:'Duck Life',icon:'🦆',re:/^duck life/i},
-  {name:'Bloons TD',icon:'🎈',re:/^bloons td/i},
-  {name:'Retro Bowl',icon:'🏈',re:/^retro bowl/i},
-  {name:'Fireboy and Watergirl',icon:'🔥',re:/^fireboy and watergirl/i},
-  {name:'Pokémon',icon:'⚡',re:/^pokemon\b/i},
-  {name:'Sonic',icon:'💨',re:/\bsonic\b/i},
-  {name:'Super Mario',icon:'🍄',re:/super mario|mario kart/i},
-  {name:'Bad Ice-Cream',icon:'🍦',re:/^bad ice cream/i},
-  {name:'Red Ball',icon:'🔴',re:/^red ball/i},
-  {name:'Wheely',icon:'🚗',re:/^wheely\b/i},
-  {name:'Fancy Pants',icon:'👖',re:/^fancy pants/i},
-  {name:'Raft Wars',icon:'🛶',re:/^raft wars/i},
-  {name:'Plants vs. Zombies',icon:'🌻',re:/^plants vs\.? zombies/i},
-  {name:'Angry Birds',icon:'🐦',re:/^angry birds/i}
- ];
- const grouped=new Set();
- const seriesGroups=[];
- for(const rule of seriesRules){
-  const members=list.filter(g=>rule.re.test(g.name||''));
-  if(members.length>1){
+   {name:'Five Nights at Freddy’s',icon:'🐻',re:/^five nights at freddy|^fnaf\\b/i},
+   {name:'Vex',icon:'🏃',re:/^vex\\b/i},
+   {name:'OvO',icon:'🟣',re:/^ovo(?:\\s|$)/i},
+   {name:'Moto X3M',icon:'🏍️',re:/^moto x3m/i},
+   {name:'Duck Life',icon:'🦆',re:/^duck life/i},
+   {name:'Bloons TD',icon:'🎈',re:/^bloons td/i},
+   {name:'Retro Bowl',icon:'🏈',re:/^retro bowl/i},
+   {name:'Fireboy and Watergirl',icon:'🔥',re:/^fireboy and watergirl/i},
+   {name:'Sonic',icon:'💨',re:/\\bsonic\\b/i},
+   {name:'Super Mario',icon:'🍄',re:/super mario|mario kart/i},
+   {name:'Bad Ice-Cream',icon:'🍦',re:/^bad ice cream/i},
+   {name:'Red Ball',icon:'🔴',re:/^red ball/i},
+   {name:'Wheely',icon:'🚗',re:/^wheely\\b/i},
+   {name:'Fancy Pants',icon:'👖',re:/^fancy pants/i},
+   {name:'Raft Wars',icon:'🛶',re:/^raft wars/i},
+   {name:'Plants vs. Zombies',icon:'🌻',re:/^plants vs\\.? zombies/i},
+   {name:'Angry Birds',icon:'🐦',re:/^angry birds/i}
+  ];
+  const grouped=new Set();
+  const seriesGroups=[];
+  for(const rule of seriesRules){
+   const members=list.filter(g=>rule.re.test(g.name||''));
+   if(members.length>1){
+    members.sort((a,b)=>popularityScore(b)-popularityScore(a)||a.name.localeCompare(b.name));
+    members.forEach(g=>grouped.add(g));
+    seriesGroups.push({rule,members});
+   }
+  }
+  // Automatically group remaining games that share a franchise prefix.
+  const buckets=new Map();
+  list.filter(g=>!grouped.has(g)).forEach(g=>{
+   let words=(g.name||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9\\s]/g,' ').split(/\\s+/).filter(Boolean);
+   if(['the','a','an'].includes(words[0]))words=words.slice(1);
+   if(words.length<2||words[0].length<3)return;
+   const key=words.slice(0,2).join(' ');
+   if(!buckets.has(key))buckets.set(key,[]);
+   buckets.get(key).push(g);
+  });
+  for(const [key,members] of buckets){
+   if(members.length<2)continue;
+   const title=key.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
    members.sort((a,b)=>popularityScore(b)-popularityScore(a)||a.name.localeCompare(b.name));
    members.forEach(g=>grouped.add(g));
-   seriesGroups.push({rule,members});
+   seriesGroups.push({rule:{name:title,icon:'🎮'},members});
   }
- }
- list.filter(g=>!grouped.has(g)).forEach(g=>$('catalog').appendChild(makeCard(g)));
+  list.filter(g=>!grouped.has(g)).forEach(g=>$('catalog').appendChild(makeCard(g)));
  seriesGroups.forEach(({rule,members})=>{
   const box=document.createElement('details');box.className='series-group';
   const summary=document.createElement('summary');
