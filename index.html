@@ -67,7 +67,7 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
 </head>
 <body>
 <header><div class="head">
- <a class="brand" href="./" title="Обновить страницу" aria-label="GameHub — обновить страницу">GAME<span>HUB</span></a>
+ <a class="brand" href="/" title="На главную GameHub" aria-label="GameHub — перейти на главную">GAME<span>HUB</span></a>
 
  <div class="searchbox"><input id="search" type="search" placeholder="Поиск игр..." autocomplete="off"><select id="sort"><option value="popular">Сначала популярные</option><option value="name">По названию</option><option value="new">По ID</option></select></div>
  <button class="topbtn" id="settings">⚙ Настройки</button>
@@ -484,7 +484,7 @@ function render(){
  const featuredIds=new Set(featuredPool.map(g=>g.id));
  const normalizeFeaturedName=v=>(v||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9а-яё]/gi,'');
  const featuredNames=new Set(featuredPool.map(g=>normalizeFeaturedName(g.name)));
- let list=games.filter(g=>{if(!(g.name||'').toLowerCase().includes(q))return false;if(featuredIds.has(g.id)||featuredNames.has(normalizeFeaturedName(g.name)))return false;if(requestedSeries)return true;if(activeFilter.startsWith('series:'))return true;return activeFilter==='all'||category(g)===activeFilter;});
+ let list=games.filter(g=>{if(!(g.name||'').toLowerCase().includes(q))return false;if(!requestedSeries&&(featuredIds.has(g.id)||featuredNames.has(normalizeFeaturedName(g.name))))return false;if(requestedSeries)return true;if(activeFilter.startsWith('series:'))return true;return activeFilter==='all'||category(g)===activeFilter;});
  const sort=$('sort').value;
  if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
  else if(sort==='new')list.sort((a,b)=>b.id-a.id);
