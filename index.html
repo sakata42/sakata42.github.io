@@ -58,7 +58,7 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
 .series-group>summary::-webkit-details-marker{display:none}
 .series-group>summary:after{content:'＋';color:#aaa1e8;font-size:18px;margin-left:auto}
 .series-group[open]>summary:after{content:'−'}
-.series-group>summary:hover{background:#ffffff08}
+.series-group>summary:hover{background:#ffffff08}.franchise-card{cursor:pointer;position:relative}.franchise-card:after{content:'ВСЕ ЧАСТИ ↗';position:absolute;right:10px;top:10px;padding:5px 8px;border-radius:7px;background:#171b27df;color:#d8d0ff;font-size:10px;font-weight:800;letter-spacing:.04em;pointer-events:none}.franchise-card:hover{outline:1px solid #8a7cff;transform:translateY(-2px)}
 .series-title{font-size:16px}
 .series-count{font-size:12px;font-weight:600;color:#aaa5c6;background:#ffffff0b;padding:5px 9px;border-radius:20px}
 .series-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:0 14px 15px}
@@ -394,7 +394,7 @@ function render(){
  const featuredIds=new Set(featuredPool.map(g=>g.id));
  const normalizeFeaturedName=v=>(v||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9а-яё]/gi,'');
  const featuredNames=new Set(featuredPool.map(g=>normalizeFeaturedName(g.name)));
- let list=games.filter(g=>{if(!(g.name||'').toLowerCase().includes(q))return false;if(featuredIds.has(g.id)||featuredNames.has(normalizeFeaturedName(g.name)))return false;if(activeFilter.startsWith('series:')){const rule=seriesRules.find(r=>slugifySeries(r.name)===activeFilter.slice(7));return !!rule&&rule.re.test(g.name||'');}return activeFilter==='all'||category(g)===activeFilter;});
+ let list=games.filter(g=>{if(!(g.name||'').toLowerCase().includes(q))return false;if(featuredIds.has(g.id)||featuredNames.has(normalizeFeaturedName(g.name)))return false;if(requestedSeries)return true;if(activeFilter.startsWith('series:'))return true;return activeFilter==='all'||category(g)===activeFilter;});
  const sort=$('sort').value;
  if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
  else if(sort==='new')list.sort((a,b)=>b.id-a.id);
@@ -446,25 +446,25 @@ function render(){
    members.forEach(g=>{grouped.add(g);autoGrouped.add(g);});
    seriesGroups.push({rule:{name:title,icon:'🎮'},members});
   }
-  // Rank standalone games and franchise groups together, not in separate blocks.
+  // На главной каждая франшиза показана одной обложкой; клик открывает страницу всех частей.
   const entries=[];
-  if(!activeFilter.startsWith('series:')&&!requestedSeries){
-   list.filter(g=>!grouped.has(g)).forEach(g=>entries.push({type:'game',game:g,score:popularityScore(g),name:g.name||''}));
+  if(requestedSeries){
+   const selected=seriesGroups.find(({rule})=>slugifySeries(rule.name)===requestedSeries);
+   if(selected)selected.members.forEach(g=>entries.push({type:'game',game:g,score:popularityScore(g),name:g.name||''}));
+  }else{
+   if(!activeFilter.startsWith('series:'))list.filter(g=>!grouped.has(g)).forEach(g=>entries.push({type:'game',game:g,score:popularityScore(g),name:g.name||''}));
+   seriesGroups.forEach(({rule,members})=>entries.push({type:'series',rule,members,score:Math.max(...members.map(popularityScore)),name:rule.name||''}));
   }
-  seriesGroups.filter(({rule})=>!requestedSeries||slugifySeries(rule.name)===requestedSeries).forEach(({rule,members})=>{
-   entries.push({type:'series',rule,members,score:Math.max(...members.map(popularityScore)),name:rule.name||''});
-  });
   entries.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
   entries.forEach(entry=>{
    if(entry.type==='game'){$('catalog').appendChild(makeCard(entry.game));return;}
-   const box=document.createElement('details');box.className='series-group';
-   const summary=document.createElement('summary');
-   const label=document.createElement('span');label.className='series-title';label.textContent=entry.rule.icon+' '+entry.rule.name;
-   const count=document.createElement('span');count.className='series-count';count.textContent=entry.members.length+' ???';
-   summary.append(label,count);box.appendChild(summary);
-   const inner=document.createElement('div');inner.className='series-games';
-   entry.members.forEach(g=>inner.appendChild(makeCard(g)));
-   box.appendChild(inner);$('catalog').appendChild(box);
+   const representative=entry.members.find(g=>(g.name||'').toLowerCase().trim()===entry.rule.name.toLowerCase())||entry.members[0];
+   const tile=makeCard(representative);tile.classList.add('franchise-card');tile.setAttribute('role','link');tile.setAttribute('aria-label',entry.rule.name+' — все игры серии');
+   const meta=tile.querySelector('.game-meta');if(meta)meta.textContent=entry.members.length+' игр в серии · Смотреть все части';
+   const openSeries=()=>{location.href='?series='+encodeURIComponent(slugifySeries(entry.rule.name));};
+   tile.addEventListener('click',e=>{e.stopImmediatePropagation();openSeries();},true);
+   tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSeries();}});
+   $('catalog').appendChild(tile);
   });
  if(!list.length){$('catalog').innerHTML='<div class="empty">В этой категории пока нет игр или совпадений по поиску.</div>';}
  
@@ -475,7 +475,17 @@ featured.sort((a,b)=>(featuredRank.get((a.name||'').toLowerCase())??999)-(featur
 
  $('featured').replaceChildren();
  
- featured.forEach(g=>$('featured').appendChild(makeCard(g)));
+ const featuredSeriesShown=new Set();
+  featured.forEach(g=>{
+   const series=seriesGroups.find(({members})=>members.includes(g));
+   if(series){
+    const key=slugifySeries(series.rule.name);if(featuredSeriesShown.has(key))return;featuredSeriesShown.add(key);
+    const representative=series.members.find(x=>(x.name||'').toLowerCase().trim()===series.rule.name.toLowerCase())||g;
+    const tile=makeCard(representative);tile.classList.add('franchise-card');tile.setAttribute('role','link');
+    const meta=tile.querySelector('.game-meta');if(meta)meta.textContent=series.members.length+' игр в серии · Смотреть все части';
+    const go=()=>{location.href='?series='+encodeURIComponent(key);};tile.addEventListener('click',e=>{e.stopImmediatePropagation();go();},true);tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});$('featured').appendChild(tile);
+   }else $('featured').appendChild(makeCard(g));
+  });
  $('featuredCount').textContent=featured.length+' игр';
  renderFilters();
 }async function load(){try{let data=null,lastError=null;const cachedCatalog=()=>{try{const saved=localStorage.getItem('gamehub_catalog_v1');if(!saved)return null;const parsed=JSON.parse(saved);return Array.isArray(parsed)&&parsed.length?parsed:null;}catch(_){return null;}};const endpoints=['https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json','https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json','https://cdn.jsdelivr.net/gh/freebuisness/assets@master/zones.json','https://fastly.jsdelivr.net/gh/freebuisness/assets@main/zones.json','https://raw.githubusercontent.com/freebuisness/assets/main/zones.json'];for(const endpoint of endpoints){try{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);let response;try{response=await fetch(endpoint+'?v='+Date.now(),{cache:'no-store',signal:controller.signal});}finally{clearTimeout(timer);}if(!response.ok)throw new Error('HTTP '+response.status+' ('+endpoint+')');const parsed=await response.json();if(!Array.isArray(parsed)||!parsed.some(g=>g&&g.name&&g.url))throw new Error('Некорректный формат каталога');data=parsed;try{localStorage.setItem('gamehub_catalog_v1',JSON.stringify(parsed));}catch(storageError){console.warn('Не удалось сохранить резервный каталог:',storageError);}break;}catch(error){lastError=error;}}if(!data){data=cachedCatalog();if(data){$('status').textContent='Каталог загружен из локального резерва';console.warn('Используется сохранённый каталог:',lastError);}else throw new Error('Не удалось загрузить каталог ни с одного сервера, и локальной копии пока нет: '+(lastError?.message||'network error'));}const baseGames=data.filter(g=>g.id>=0&&g.name&&g.url);const henryGame=baseGames.find(g=>/escaping the prison|henry stickmin/i.test(g.name||''));if(henryGame){henryGame.name='Henry Stickmin';henryGame.url='./henry-stickmin.html';henryGame.cover='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1089980/library_600x900.jpg';henryGame.externalSite=true;henryGame.directFrame=true;henryGame.author='The Henry Stickmin Collection';henryGame.sourceCategory='adventure';}const orionGame={id:130019,name:'Orion Sandbox Enhanced',url:'./orion-sandbox-enhanced.html',cover:'./covers/orion-sandbox-enhanced.jpg',externalSite:false,directFrame:true,author:'Flash · Ruffle',sourceCategory:'simulation'};const existingOrion=baseGames.find(g=>/orion sandbox enhanced/i.test(g.name||''));if(existingOrion)Object.assign(existingOrion,orionGame);else baseGames.push(orionGame);const isaacGame=baseGames.find(g=>/binding of issac|binding of isaac/i.test(g.name||""));if(isaacGame){isaacGame.name='The Binding of Isaac: Repentance+';isaacGame.url='https://chiikabu.github.io/the-browsing-of-isaac/';isaacGame.externalSite=true;isaacGame.author='Browser port';isaacGame.cover='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/250900/library_600x900.jpg';}const gtaUrl='https://yandex.com/games/id/app/grand-drive-auto-vice-miami-620193?utm_source=distrib&is-united-page=1&skip-guard=1&header=no&utm_medium=goodmediasoftware&clid=13924144&flags=%7B%22adv_sticky_banner_disabled%22%3Atrue%7D';const gtaGame=baseGames.find(g=>{const n=(g.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');return n.includes('grandtheftautovicecity')||n.includes('gtavicecity');});if(gtaGame){gtaGame.name='Grand Theft Auto: Vice City';gtaGame.url=gtaUrl;gtaGame.externalSite=false;gtaGame.directFrame=true;gtaGame.author='Direct game';gtaGame.cover='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12110/library_600x900.jpg';}else{baseGames.push({id:999999,name:'Grand Theft Auto: Vice City',url:gtaUrl,externalSite:false,directFrame:true,author:'Direct game'});}const gtaVcCover='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12110/library_600x900.jpg';const gtaVcCoverGame=baseGames.find(g=>(g.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='grandtheftautovicecity');if(gtaVcCoverGame)gtaVcCoverGame.cover=gtaVcCover;const gta3Game=baseGames.find(g=>/grand theft auto iii|grand theft auto 3|gta iii|gta 3/i.test(g.name||''));if(gta3Game){gta3Game.name='Grand Theft Auto III';gta3Game.url='https://wasmarcade.com/gta3';gta3Game.cover='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12100/library_600x900.jpg';gta3Game.externalSite=true;gta3Game.gta3Mode=true;gta3Game.author='WASM Arcade · WebAssembly';}else{baseGames.push({id:999997,name:'Grand Theft Auto III',url:'https://wasmarcade.com/gta3',cover:'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12100/library_600x900.jpg',externalSite:true,gta3Mode:true,author:'WASM Arcade · WebAssembly'});}const gta5Game=baseGames.find(g=>/grand theft auto v|grand theft auto 5|gta v/i.test(g.name||''));if(gta5Game){gta5Game.name='Grand Theft Auto V';gta5Game.url='https://gta5.wasmarcade.com/?mode=story';gta5Game.cover='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/library_600x900.jpg';gta5Game.externalSite=false;gta5Game.gta5Mode=true;gta5Game.author='WASM Arcade · WebGPU';}else{baseGames.push({id:999998,name:'Grand Theft Auto V',url:'https://gta5.wasmarcade.com/?mode=story',cover:'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/library_600x900.jpg',externalSite:false,gta5Mode:true,author:'WASM Arcade · WebGPU'});}const gtaSaGame=baseGames.find(g=>/grand theft auto san andreas|gta san andreas|san andreas/i.test(g.name||''));if(gtaSaGame){gtaSaGame.name='Grand Theft Auto: San Andreas';gtaSaGame.url='https://wasmarcade.com/san-andreas';gtaSaGame.cover='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12120/library_600x900.jpg';gtaSaGame.externalSite=true;gtaSaGame.gtaSaMode=true;gtaSaGame.author='WASM Arcade · WebAssembly';}else{baseGames.push({id:999995,name:'Grand Theft Auto: San Andreas',url:'https://wasmarcade.com/san-andreas',cover:'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12120/library_600x900.jpg',externalSite:true,gtaSaMode:true,author:'WASM Arcade · WebAssembly'});}const minecraftGame=baseGames.find(g=>/mcraft|minecraft web client/i.test(g.name||''));if(minecraftGame){minecraftGame.name='Minecraft';minecraftGame.url='https://mcraft.fun/';minecraftGame.cover='./covers/minecraft.jpg';minecraftGame.externalSite=true;minecraftGame.minecraftWeb=true;minecraftGame.author='Minecraft Web Client';}else{baseGames.push({id:999994,name:'Minecraft',url:'https://mcraft.fun/',cover:'./covers/minecraft.jpg',externalSite:true,minecraftWeb:true,author:'Minecraft Web Client'});}const normName=v=>{let n=(v||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9\u0430-\u044f\u0451]/gi,'');n=n.replace(/^gta/,'grandtheftauto').replace(/^nfs/,'needforspeed');return n};const seenNames=new Set(baseGames.map(g=>normName(g.name)));const imported=WASM_FLASH_GAMES.filter(g=>{const key=normName(g.name);if(!key||seenNames.has(key))return false;seenNames.add(key);return true;});const importedP2B=PORTED2BROWSER_GAMES.filter(g=>{const key=normName(g.name);if(!key||seenNames.has(key))return false;seenNames.add(key);return true;});const importedPG=PORTEDGAMES_FREE_GAMES.filter(g=>{const key=normName(g.name);if(!key||seenNames.has(key))return false;seenNames.add(key);return true;});const importedRetro=GAMINGRETRO_GAMES.filter(g=>{const key=normName(g.name);if(!key||seenNames.has(key))return false;seenNames.add(key);return true;});games=[...baseGames,...imported,...importedP2B,...importedPG,...importedRetro].filter(g=>!/minecraft/i.test(g.name||'')||g.minecraftWeb);$('status').textContent='Каталог загружен · '+games.length+' игр';render()}catch(e){$('catalog').innerHTML='<div class="empty">Не удалось загрузить каталог. Проверь подключение к интернету и обнови страницу.<br><br>'+e.message+'</div>';$('featured').innerHTML='';$('status').textContent='Ошибка загрузки каталога';}}
