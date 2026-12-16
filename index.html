@@ -37,8 +37,8 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 @media(max-width:520px){.mode-picker{padding:25px 18px}.mode-options{grid-template-columns:1fr}.mode-option{min-height:140px}.mode-option strong{margin:12px 0 6px}}#gtaModeOverlay{display:none!important}
 /* Interactive Rubik cube in the hero */
 .hero .rubik-widget{filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:0 0 170px;min-width:150px}
-#gamehub-rubik{width:160px;height:132px;background:transparent!important;--twisty-player-control-panel-height:0px}
-@media(max-width:700px){.hero .rubik-widget{flex-basis:125px;min-width:115px}#gamehub-rubik{width:125px;height:112px}}
+#gamehub-rubik{width:190px;height:158px;background:transparent!important;--twisty-player-control-panel-height:0px;touch-action:none;cursor:grab}#gamehub-rubik:active{cursor:grabbing}
+@media(max-width:700px){.hero .rubik-widget{flex-basis:135px;min-width:125px}#gamehub-rubik{width:135px;height:125px}}
 
 /* Popular ranking and expandable game franchises */
 .series-group{grid-column:1/-1;min-width:0;border:1px solid #34324f;background:linear-gradient(135deg,#211f36,#191a29);border-radius:14px;overflow:hidden}
@@ -61,7 +61,7 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 </div></header>
 <main>
  <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div><div class="hero-icon rubik-widget" aria-label="Интерактивный кубик Рубика">
-  <twisty-player id="gamehub-rubik" puzzle="3x3x3" background="none" hint-facelets="none" control-panel="none" experimental-drag-input="auto" experimental-move-press-input="auto"></twisty-player>
+  <twisty-player id="gamehub-rubik" puzzle="3x3x3" background="none" hint-facelets="none" control-panel="none" experimental-drag-input="auto" experimental-move-press-input="basic" aria-label="Кубик Рубика: перетаскивай грани, чтобы поворачивать их"></twisty-player>
   
  </div></section>
  <div class="section-head"><h2>Популярные игры</h2><span class="count" id="featuredCount"></span></div>
