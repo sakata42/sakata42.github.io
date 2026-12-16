@@ -34,7 +34,16 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 .mode-option small{font-size:13px;line-height:1.5;color:#bac2d5}
 .mode-picker .mode-footnote{font-size:11px;color:#828da5;margin:20px 0 0}
 .mode-picker .mode-close{position:absolute;right:17px;top:15px;border:0;background:transparent;color:#cbd2e2;font-size:27px;cursor:pointer}
-@media(max-width:520px){.mode-picker{padding:25px 18px}.mode-options{grid-template-columns:1fr}.mode-option{min-height:140px}.mode-option strong{margin:12px 0 6px}}#gtaModeOverlay{display:none!important}</style>
+@media(max-width:520px){.mode-picker{padding:25px 18px}.mode-options{grid-template-columns:1fr}.mode-option{min-height:140px}.mode-option strong{margin:12px 0 6px}}#gtaModeOverlay{display:none!important}
+/* Interactive Rubik cube in the hero */
+.hero .rubik-widget{filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:0 0 170px;min-width:150px}
+#gamehub-rubik{width:160px;height:132px;background:transparent!important;--twisty-player-control-panel-height:0px}
+.rubik-actions{display:flex;gap:7px;justify-content:center}
+.rubik-actions button{border:1px solid #7770bd88;background:#292642;color:#e9e7ff;border-radius:8px;padding:6px 10px;font:600 11px/1.2 Segoe UI,Arial;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.rubik-actions button:hover{background:#39335f;border-color:#a99aff;transform:translateY(-1px)}
+.rubik-actions button:focus-visible{outline:2px solid #b5aaff;outline-offset:2px}
+@media(max-width:700px){.hero .rubik-widget{flex-basis:125px;min-width:115px}#gamehub-rubik{width:125px;height:112px}.rubik-actions button{padding:6px 7px;font-size:10px}}
+</style>
 </head>
 <body>
 <header><div class="head">
@@ -43,7 +52,10 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
  <button class="topbtn" id="settings">⚙ Настройки</button>
 </div></header>
 <main>
- <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div><div class="hero-icon">🎮</div></section>
+ <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div><div class="hero-icon rubik-widget" aria-label="Интерактивный кубик Рубика">
+  <twisty-player id="gamehub-rubik" puzzle="3x3x3" background="none" hint-facelets="none" control-panel="none"></twisty-player>
+  <div class="rubik-actions"><button type="button" id="rubik-scramble">Перемешать</button><button type="button" id="rubik-reset">Сбросить</button></div>
+ </div></section>
  <div class="section-head"><h2>Вам может понравится</h2><span class="count" id="featuredCount"></span></div>
  <div class="grid" id="featured"><div class="loading">Загружаем игры...</div></div>
  <div class="section-head"><h2>Все игры</h2><span class="count" id="allCount"></span></div>
@@ -69,6 +81,27 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
   <p class="mode-footnote">Игра загружается с внешнего сервера WASM Arcade. Для запуска нужен браузер с поддержкой WebGPU.</p>
  </div>
 </div>
+<script type="module">
+import "https://cdn.cubing.net/v0/js/cubing/twisty";
+import { randomScrambleForEvent } from "https://cdn.cubing.net/v0/js/cubing/scramble";
+const rubik = document.getElementById("gamehub-rubik");
+const scrambleButton = document.getElementById("rubik-scramble");
+const resetButton = document.getElementById("rubik-reset");
+scrambleButton?.addEventListener("click", async () => {
+  scrambleButton.disabled = true;
+  scrambleButton.textContent = "Мешаем…";
+  try {
+    const scramble = await randomScrambleForEvent("333");
+    rubik.experimentalSetupAlg = scramble.toString();
+  } catch (error) {
+    console.error("Не удалось перемешать кубик:", error);
+  } finally {
+    scrambleButton.disabled = false;
+    scrambleButton.textContent = "Перемешать";
+  }
+});
+resetButton?.addEventListener("click", () => { rubik.experimentalSetupAlg = ""; });
+</script>
 <script>
 const ZONES_URL='https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json';
 const COVER_URL='https://cdn.jsdelivr.net/gh/freebuisness/covers@main';
