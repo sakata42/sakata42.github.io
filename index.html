@@ -124,7 +124,16 @@ function closeRubikFullscreen() {
   rubikOverlay?.classList.remove("open");
   document.body.style.overflow = "";
 }
-rubik?.addEventListener("click", openRubikFullscreen);
+let rubikPointerStart = null;
+rubik?.addEventListener("pointerdown", event => { rubikPointerStart = {x:event.clientX,y:event.clientY}; });
+rubik?.addEventListener("click", event => {
+  if (rubikPointerStart && Math.hypot(event.clientX-rubikPointerStart.x,event.clientY-rubikPointerStart.y)>7) {
+    rubikPointerStart = null;
+    return;
+  }
+  rubikPointerStart = null;
+  openRubikFullscreen();
+});
 rubikClose?.addEventListener("click", closeRubikFullscreen);
 rubikOverlay?.addEventListener("click", event => { if (event.target === rubikOverlay) closeRubikFullscreen(); });
 document.addEventListener("keydown", event => { if (event.key === "Escape" && rubikOverlay?.classList.contains("open")) closeRubikFullscreen(); });
@@ -287,8 +296,52 @@ function render(){
    {name:'Fancy Pants',icon:'👖',re:/^fancy pants/i},
    {name:'Raft Wars',icon:'🛶',re:/^raft wars/i},
    {name:'Plants vs. Zombies',icon:'🌻',re:/^plants vs\\.? zombies/i},
-   {name:'Angry Birds',icon:'🐦',re:/^angry birds/i}
-  ];
+   {name:'Angry Birds',icon:'🐦',re:/^angry birds/i},
+   {name:'Grand Theft Auto',icon:'🚗',re:/^(?:grand theft auto|gta\b)/i},
+   {name:'The Legend of Zelda',icon:'🗡️',re:/^(?:the legend of zelda|zelda\b)/i},
+   {name:'Resident Evil',icon:'🧟',re:/^(?:resident evil|biohazard\b)/i},
+   {name:'Silent Hill',icon:'🌫️',re:/^silent hill/i},
+   {name:'Call of Duty',icon:'🎖️',re:/^call of duty/i},
+   {name:'Counter-Strike',icon:'🎯',re:/^(?:counter[- ]strike|cs\s?\d)/i},
+   {name:'Half-Life',icon:'🧪',re:/^half[- ]life/i},
+   {name:'Portal',icon:'🌀',re:/^portal(?:\s|$)/i},
+   {name:'The Sims',icon:'🏡',re:/^the sims/i},
+   {name:'Need for Speed',icon:'🏎️',re:/^need for speed/i},
+   {name:'Mortal Kombat',icon:'🥊',re:/^mortal kombat/i},
+   {name:'Street Fighter',icon:'👊',re:/^street fighter/i},
+   {name:'Tekken',icon:'🥋',re:/^tekken/i},
+   {name:'Doom',icon:'💀',re:/^doom(?:\s|$)/i},
+   {name:'Fallout',icon:'☢️',re:/^fallout/i},
+   {name:'The Elder Scrolls',icon:'🐉',re:/^(?:the elder scrolls|skyrim|oblivion|morrowind)/i},
+   {name:'Tomb Raider',icon:'🧭',re:/^tomb raider/i},
+   {name:'Crash Bandicoot',icon:'🦊',re:/^crash bandicoot/i},
+   {name:'Max Payne',icon:'🕶️',re:/^max payne/i},
+   {name:'God of War',icon:'⚔️',re:/^god of war/i},
+   {name:'Red Dead Redemption',icon:'🤠',re:/^red dead redemption/i},
+   {name:'Assassin’s Creed',icon:'🗡️',re:/^assassin.?s creed/i},
+   {name:'Far Cry',icon:'🏝️',re:/^far cry/i},
+   {name:'Battlefield',icon:'💣',re:/^battlefield/i},
+   {name:'FIFA / EA Sports FC',icon:'⚽',re:/^(?:fifa|ea sports fc)\b/i},
+   {name:'PES',icon:'⚽',re:/^(?:pes|pro evolution soccer)\b/i},
+   {name:'Forza',icon:'🏁',re:/^forza/i},
+   {name:'Gran Turismo',icon:'🏁',re:/^gran turismo/i},
+   {name:'Metal Gear',icon:'🐍',re:/^metal gear/i},
+   {name:'Spider-Man',icon:'🕷️',re:/^(?:marvel.?s )?spider[- ]man/i},
+   {name:'Batman',icon:'🦇',re:/^batman/i},
+   {name:'LEGO',icon:'🧱',re:/^lego\b/i},
+   {name:'Warcraft',icon:'🛡️',re:/^warcraft/i},
+   {name:'Age of Empires',icon:'🏰',re:/^age of empires/i},
+   {name:'Civilization',icon:'🌍',re:/^civilization/i},
+   {name:'Diablo',icon:'🔥',re:/^diablo/i},
+   {name:'Borderlands',icon:'🔫',re:/^borderlands/i},
+   {name:'BioShock',icon:'🌊',re:/^bioshock/i},
+   {name:'Rayman',icon:'🌀',re:/^rayman/i},
+   {name:'Donkey Kong',icon:'🦍',re:/^donkey kong/i},
+   {name:'Dragon Ball',icon:'🐉',re:/^dragon ball/i},
+   {name:'Naruto',icon:'🍥',re:/^naruto/i},
+   {name:'Worms',icon:'🪱',re:/^worms(?:\s|$)/i},
+   {name:'Stick War',icon:'🗡️',re:/^stick war/i},
+   {name:'Papa’s Games',icon:'🍔',re:/^papa.?s /i}
   const grouped=new Set();
   const seriesGroups=[];
   for(const rule of seriesRules){
