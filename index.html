@@ -38,11 +38,7 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 /* Interactive Rubik cube in the hero */
 .hero .rubik-widget{filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:0 0 170px;min-width:150px}
 #gamehub-rubik{width:160px;height:132px;background:transparent!important;--twisty-player-control-panel-height:0px}
-.rubik-actions{display:flex;gap:7px;justify-content:center}
-.rubik-actions button{border:1px solid #7770bd88;background:#292642;color:#e9e7ff;border-radius:8px;padding:6px 10px;font:600 11px/1.2 Segoe UI,Arial;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
-.rubik-actions button:hover{background:#39335f;border-color:#a99aff;transform:translateY(-1px)}
-.rubik-actions button:focus-visible{outline:2px solid #b5aaff;outline-offset:2px}
-@media(max-width:700px){.hero .rubik-widget{flex-basis:125px;min-width:115px}#gamehub-rubik{width:125px;height:112px}.rubik-actions button{padding:6px 7px;font-size:10px}}
+@media(max-width:700px){.hero .rubik-widget{flex-basis:125px;min-width:115px}#gamehub-rubik{width:125px;height:112px}}
 
 /* Popular ranking and expandable game franchises */
 .series-group{grid-column:1/-1;min-width:0;border:1px solid #34324f;background:linear-gradient(135deg,#211f36,#191a29);border-radius:14px;overflow:hidden}
@@ -66,7 +62,7 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 <main>
  <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div><div class="hero-icon rubik-widget" aria-label="Интерактивный кубик Рубика">
   <twisty-player id="gamehub-rubik" puzzle="3x3x3" background="none" hint-facelets="none" control-panel="none" experimental-drag-input="auto" experimental-move-press-input="auto"></twisty-player>
-  <div class="rubik-actions"><button type="button" id="rubik-scramble">Перемешать</button><button type="button" id="rubik-reset">Сбросить</button></div>
+  
  </div></section>
  <div class="section-head"><h2>Популярные игры</h2><span class="count" id="featuredCount"></span></div>
  <div class="grid" id="featured"><div class="loading">Загружаем игры...</div></div>
