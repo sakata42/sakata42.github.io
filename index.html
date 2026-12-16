@@ -107,7 +107,7 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
   <div class="rubik-dialog">
    <h2 class="rubik-title">Кубик Рубика</h2>
    <button id="rubik-fullscreen-close" type="button" aria-label="Закрыть кубик">×</button>
-   <div class="rubik-play-area"><div id="rubik-stage"></div><aside id="rubik-controls" aria-label="Управление кубиком"><div class="rubik-control-title">УПРАВЛЕНИЕ МЫШКОЙ</div><div class="rubik-control-hint">ЛКМ: зажми и потяни по грани — она повернётся в сторону движения. ПКМ: зажми и потяни, чтобы вращать весь кубик и менять обзор.</div><button id="rubik-new-scramble" type="button">↻ Перемешать</button></aside></div>
+   <div class="rubik-play-area"><div id="rubik-stage"></div><aside id="rubik-controls" aria-label="Управление кубиком"><div class="rubik-control-title">УПРАВЛЕНИЕ МЫШКОЙ</div><div class="rubik-control-hint">🖱 ЛКМ + движение по наклейке — поворот этой грани в сторону жеста.<br><br>🖱 ПКМ + движение в любом месте — вращение обзора.<br><br>Клавиши U R F D L B — поворот граней; Shift — обратное направление.</div><button id="rubik-new-scramble" type="button">↻ Перемешать</button></aside></div>
   </div>
  </div>
   <div class="section-head"><h2>Вам может понравится</h2><span class="count" id="featuredCount"></span></div>
@@ -210,8 +210,16 @@ function installRubikMouseControls(player, attempt = 0) {
       const bounds = canvas.getBoundingClientRect();
       const rx = drag.x - (bounds.left + bounds.width / 2);
       const ry = drag.y - (bounds.top + bounds.height / 2);
-      const rotation = rx * dy - ry * dx;
-      const positive = rotation > 0;
+      // Normalize both axes before measuring the swipe tangent. This keeps
+      // clockwise/counter-clockwise detection consistent on wide and tall canvases.
+      const nx = rx / Math.max(1, bounds.width);
+      const ny = ry / Math.max(1, bounds.height);
+      const ndx = dx / Math.max(1, bounds.width);
+      const ndy = dy / Math.max(1, bounds.height);
+      const rotation = nx * ndy - ny * ndx;
+      const positive = Math.abs(rotation) > 0.0005
+        ? rotation > 0
+        : (Math.abs(dx) >= Math.abs(dy) ? dx * (ry || 1) < 0 : dy * (rx || 1) > 0);
       const replay = new PointerEvent("pointerup", {
         bubbles: true,
         cancelable: true,
@@ -233,12 +241,16 @@ function installRubikMouseControls(player, attempt = 0) {
     const onPointerCancel = event => {
       if (activeLeftDrag?.pointerId === event.pointerId) activeLeftDrag = null;
     };
+    // Prevent the browser context menu from interrupting right-button orbiting.
+    const onContextMenu = event => event.preventDefault();
 
+    canvas.addEventListener("contextmenu", onContextMenu);
     canvas.addEventListener("pointerdown", onPointerDown, true);
     canvas.addEventListener("pointermove", onPointerMove, true);
     canvas.addEventListener("pointerup", onPointerUp, true);
     canvas.addEventListener("pointercancel", onPointerCancel, true);
     rubikMouseCleanup = () => {
+      canvas.removeEventListener("contextmenu", onContextMenu);
       canvas.removeEventListener("pointerdown", onPointerDown, true);
       canvas.removeEventListener("pointermove", onPointerMove, true);
       canvas.removeEventListener("pointerup", onPointerUp, true);
