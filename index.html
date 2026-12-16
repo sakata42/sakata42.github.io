@@ -42,7 +42,7 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 #rubik-fullscreen{position:fixed;inset:0;z-index:2500;display:none;align-items:center;justify-content:center;background:rgba(5,7,14,.96);padding:24px}
 #rubik-fullscreen.open{display:flex}
 #rubik-fullscreen .rubik-stage{width:min(94vw,900px);height:min(82vh,760px);display:flex;align-items:center;justify-content:center;pointer-events:none}
-#rubik-fullscreen #gamehub-rubik{position:fixed;z-index:2501;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82vw,760px);height:min(76vh,700px);pointer-events:auto;touch-action:none;cursor:grab}
+body.rubik-open #gamehub-rubik{position:fixed;z-index:2501;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82vw,760px);height:min(76vh,700px);pointer-events:auto;touch-action:none;cursor:grab}
 #rubik-fullscreen-close{z-index:2502}
 #rubik-fullscreen-close{position:absolute;top:20px;right:24px;width:48px;height:48px;border:1px solid #ffffff35;border-radius:50%;background:#202437;color:#fff;font-size:27px;cursor:pointer}
 #rubik-fullscreen-close:hover{background:#343b55}
@@ -113,28 +113,24 @@ const rubikClose = document.getElementById("rubik-fullscreen-close");
 function openRubikFullscreen() {
   if (!rubikOverlay || !rubik) return;
   rubikOverlay.classList.add("open");
+  document.body.classList.add("rubik-open");
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
 function closeRubikFullscreen() {
   rubikOverlay?.classList.remove("open");
+  document.body.classList.remove("rubik-open");
   document.body.style.overflow = "";
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
 
-// Открываем полноэкранный режим только после обычного клика,
-// а перетаскивание оставляем самому кубику для поворота граней.
-let pointerOrigin = null;
-rubik?.addEventListener("pointerdown", event => {
-  pointerOrigin = {x:event.clientX, y:event.clientY};
-}, true);
-rubik?.addEventListener("click", event => {
-  if (!pointerOrigin) return;
-  const moved = Math.hypot(event.clientX-pointerOrigin.x, event.clientY-pointerOrigin.y) > 8;
-  pointerOrigin = null;
-  if (!moved && !rubikOverlay?.classList.contains("open")) openRubikFullscreen();
-}, true);
-rubik?.addEventListener("pointercancel", () => { pointerOrigin = null; }, true);
+// Обычные клики и перетаскивания остаются управлением кубиком.
+// Полноэкранный режим открывается двойным щелчком, чтобы не перехватывать
+// нажатия граней, которыми пользователь собирает куб.
+rubik?.addEventListener("dblclick", event => {
+  event.preventDefault();
+  openRubikFullscreen();
+});
 rubikClose?.addEventListener("click", closeRubikFullscreen);
 rubikOverlay?.addEventListener("click", event => {
   if (event.target === rubikOverlay) closeRubikFullscreen();
