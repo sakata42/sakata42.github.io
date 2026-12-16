@@ -104,7 +104,6 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
 </div>
 <script type="module">
 import { TwistyPlayer } from "https://cdn.cubing.net/v0/js/cubing/twisty";
-import { randomScrambleForEvent } from "https://cdn.cubing.net/v0/js/cubing/scramble";
 
 const host = document.querySelector(".rubik-widget");
 const stage = document.getElementById("rubik-stage");
@@ -113,12 +112,26 @@ const closeButton = document.getElementById("rubik-fullscreen-close");
 let rubik = null;
 let isFullscreen = false;
 
+// Локальная генерация корректной последовательности ходов — без второго CDN-модуля.
+function makeScramble() {
+  const faces = ["R", "L", "U", "D", "F", "B"];
+  const suffixes = ["", "'", "2"];
+  const moves = [];
+  let previousFace = "";
+  while (moves.length < 25) {
+    const face = faces[Math.floor(Math.random() * faces.length)];
+    if (face === previousFace) continue;
+    previousFace = face;
+    moves.push(face + suffixes[Math.floor(Math.random() * suffixes.length)]);
+  }
+  return moves.join(" ");
+}
+
 function openRubikFullscreen() {
   if (!rubik || isFullscreen) return;
   isFullscreen = true;
   stage.appendChild(rubik);
   overlay.classList.add("open");
-  document.body.classList.add("rubik-open");
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
@@ -127,14 +140,13 @@ function closeRubikFullscreen() {
   isFullscreen = false;
   host.appendChild(rubik);
   overlay.classList.remove("open");
-  document.body.classList.remove("rubik-open");
   document.body.style.overflow = "";
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
 
-async function initRubik() {
+function initRubik() {
   try {
-    const scramble = await randomScrambleForEvent("333");
+    if (!host || !stage || !overlay) throw new Error("Не найдены контейнеры кубика");
     rubik = new TwistyPlayer({
       puzzle: "3x3x3",
       background: "none",
@@ -142,11 +154,10 @@ async function initRubik() {
       controlPanel: "none",
       experimentalDragInput: "auto",
       experimentalMovePressInput: "basic",
-      experimentalSetupAlg: scramble.toString()
+      experimentalSetupAlg: makeScramble()
     });
     rubik.id = "gamehub-rubik";
     rubik.setAttribute("aria-label", "Кубик Рубика: перетаскивай грани, чтобы поворачивать их");
-    // Заменяем стартовый placeholder самим TwistyPlayer: иначе остаётся второй пустой кубик с тем же id.
     host.replaceChildren(rubik);
     rubik.addEventListener("dblclick", event => {
       event.preventDefault();
@@ -154,7 +165,7 @@ async function initRubik() {
     });
   } catch (error) {
     console.error("Не удалось запустить кубик Рубика:", error);
-    host.textContent = "Не удалось загрузить кубик. Обнови страницу.";
+    if (host) host.textContent = "Не удалось загрузить кубик. Обнови страницу.";
   }
 }
 closeButton?.addEventListener("click", closeRubikFullscreen);
