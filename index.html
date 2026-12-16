@@ -36,9 +36,10 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 .mode-picker .mode-close{position:absolute;right:17px;top:15px;border:0;background:transparent;color:#cbd2e2;font-size:27px;cursor:pointer}
 @media(max-width:520px){.mode-picker{padding:25px 18px}.mode-options{grid-template-columns:1fr}.mode-option{min-height:140px}.mode-option strong{margin:12px 0 6px}}#gtaModeOverlay{display:none!important}
 /* Clickable Rubik shortcut in the header + playable modal */
-.rubik-launch{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;padding:5px;border:1px solid #ffffff22;border-radius:12px;background:#202330;cursor:pointer;transition:border-color .15s,transform .15s}
-.rubik-launch:hover{border-color:var(--accent2);transform:translateY(-1px)}
-.rubik-launch svg{width:34px;height:34px;display:block}
+.rubik-launch{width:124px;height:124px;flex:0 0 124px;display:grid;place-items:center;padding:0;border:0;border-radius:16px;background:transparent;cursor:pointer;transition:transform .18s,filter .18s;filter:drop-shadow(0 13px 12px #0009)}
+.rubik-launch:hover{transform:translateY(-5px) rotate(-2deg);filter:drop-shadow(0 19px 16px #000b) brightness(1.08)}
+.rubik-launch:focus-visible{outline:2px solid var(--accent2);outline-offset:5px;border-radius:14px}
+.rubik-launch svg{width:100%;height:100%;display:block;overflow:visible}
 #rubik-fullscreen{position:fixed;inset:0;z-index:2500;display:none;align-items:center;justify-content:center;background:rgba(5,7,14,.94);padding:20px}
 #rubik-fullscreen.open{display:flex}
 #rubik-fullscreen .rubik-dialog{position:relative;width:min(92vw,720px);height:min(88vh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(145deg,#22243a,#141620);box-shadow:0 24px 90px #000b;padding:48px 18px 22px}
@@ -48,7 +49,7 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 #gamehub-rubik:active{cursor:grabbing}
 #rubik-fullscreen-close{position:absolute;top:12px;right:14px;width:42px;height:42px;border:1px solid #ffffff35;border-radius:50%;background:#202437;color:#fff;font-size:25px;cursor:pointer}
 #rubik-fullscreen-close:hover{background:#343b55}
-@media(max-width:700px){.head{gap:10px;padding:12px 14px}.rubik-launch{width:40px;height:40px;flex-basis:40px}.rubik-launch svg{width:30px;height:30px}#rubik-fullscreen{padding:8px}#rubik-fullscreen .rubik-dialog{width:96vw;height:86vh;padding:48px 8px 12px;border-radius:14px}#rubik-stage{width:90vw;height:70vh}#rubik-fullscreen-close{top:8px;right:8px}}
+@media(max-width:700px){.head{gap:10px;padding:12px 14px}.rubik-launch{width:88px;height:88px;flex-basis:88px}.rubik-launch svg{width:100%;height:100%}#rubik-fullscreen{padding:8px}#rubik-fullscreen .rubik-dialog{width:96vw;height:86vh;padding:48px 8px 12px;border-radius:14px}#rubik-stage{width:90vw;height:70vh}#rubik-fullscreen-close{top:8px;right:8px}}
 /* Popular ranking and expandable game franchises */
 .series-page-link{grid-column:1/-1;display:inline-flex;width:max-content;max-width:100%;margin:12px 0 0;padding:9px 13px;border:1px solid #7569b8;border-radius:9px;color:#d8d0ff;text-decoration:none;font-size:13px;font-weight:700}.series-page-link:hover{background:#ffffff12}
 body.series-page header,body.series-page .hero,body.series-page main>.section-head:first-of-type,body.series-page #featured,body.series-page #filters{display:none!important}body.series-page main{padding-top:24px}
@@ -73,7 +74,34 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
 </div></header>
 <main>
  <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div> <button class="rubik-launch" id="rubik-launch" type="button" aria-label="Открыть кубик Рубика" title="Собрать кубик Рубика">
-  <svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M24 3 43 13.5v21L24 45 5 34.5v-21Z" fill="#22283a" stroke="#e9e9f4" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 3v21L5 13.5M24 24l19-10.5M24 24v21" fill="none" stroke="#e9e9f4" stroke-width="1.5"/><path d="m8 15 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#ef4444" stroke="#161923" stroke-width="1"/><path d="m19 8 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#22c55e" stroke="#161923" stroke-width="1"/><path d="m30 15 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#3b82f6" stroke="#161923" stroke-width="1"/><path d="m8 27 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#facc15" stroke="#161923" stroke-width="1"/><path d="m19 20 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#f8fafc" stroke="#161923" stroke-width="1"/><path d="m30 27 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#f97316" stroke="#161923" stroke-width="1"/></svg>
+  <svg viewBox="0 0 120 120" role="img" aria-hidden="true">
+<defs>
+ <linearGradient id="rubikTop" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff36a"/><stop offset="1" stop-color="#d8a900"/></linearGradient>
+ <linearGradient id="rubikFront" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff594d"/><stop offset="1" stop-color="#bd171e"/></linearGradient>
+ <linearGradient id="rubikSide" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#397cff"/><stop offset="1" stop-color="#123baf"/></linearGradient>
+ <filter id="rubikShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3" /></filter>
+ <clipPath id="rubikTopClip"><path d="M12 38 53 10 108 34 66 64Z"/></clipPath>
+ <clipPath id="rubikFrontClip"><path d="M12 38 66 64 66 112 12 84Z"/></clipPath>
+ <clipPath id="rubikSideClip"><path d="M66 64 108 34 108 82 66 112Z"/></clipPath>
+</defs>
+<ellipse cx="62" cy="111" rx="43" ry="7" fill="#000" opacity=".35" filter="url(#rubikShadow)"/>
+<g stroke="#111522" stroke-width="3.3" stroke-linejoin="round">
+ <path d="M12 38 53 10 108 34 66 64Z" fill="url(#rubikTop)"/>
+ <path d="M12 38 66 64 66 112 12 84Z" fill="url(#rubikFront)"/>
+ <path d="M66 64 108 34 108 82 66 112Z" fill="url(#rubikSide)"/>
+</g>
+<g clip-path="url(#rubikTopClip)" fill="none" stroke="#171923" stroke-width="2.8">
+ <path d="M25.7 28.7 80.7 52.7M39.3 19.3 94.3 43.3M30 46.5 71.7 18.5M48 55 89.7 27"/>
+</g>
+<g clip-path="url(#rubikFrontClip)" fill="none" stroke="#171923" stroke-width="2.8">
+ <path d="M30 46.7V93.3M48 55.3V102M12 53.3 66 79.3M12 69.3 66 95.3"/>
+</g>
+<g clip-path="url(#rubikSideClip)" fill="none" stroke="#171923" stroke-width="2.8">
+ <path d="M80 54V102M94 44V92M66 80 108 50M66 96 108 66"/>
+</g>
+<path d="M15 39 53 13 105 36" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M15 42v40M69 68v39" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
+</svg>
  </button></section>
  <div id="rubik-fullscreen" role="dialog" aria-modal="true" aria-label="Собрать кубик Рубика">
   <div class="rubik-dialog">
