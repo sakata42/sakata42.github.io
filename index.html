@@ -403,21 +403,38 @@ function render(){
     seriesGroups.push({rule,members});
    }
   }
-  // Automatically group remaining games that share a franchise prefix.
+  // Automatically detect additional franchises not listed in seriesRules.
+  // First group numbered/roman-numbered sequels by their shared base title
+  // (for example "Portal" + "Portal 2", or "Game IV" + "Game V").
   const buckets=new Map();
   list.filter(g=>!grouped.has(g)).forEach(g=>{
-   let words=(g.name||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9\\s]/g,' ').split(/\\s+/).filter(Boolean);
+   let title=(g.name||'').toLowerCase().normalize('NFKD')
+    .replace(/[’']/g,'').replace(/[^a-z0-9\\s]/g,' ').replace(/\\s+/g,' ').trim();
+   let words=title.split(' ').filter(Boolean);
    if(['the','a','an'].includes(words[0]))words=words.slice(1);
-   if(words.length<2||words[0].length<3)return;
-   const key=words.slice(0,2).join(' ');
-   if(!buckets.has(key))buckets.set(key,[]);
-   buckets.get(key).push(g);
+   const stem=words.join(' ')
+    .replace(/\\s+(?:part|episode|chapter|vol(?:ume)?)\\s+\\d+$/i,'')
+    .replace(/\\s+(?:ii|iii|iv|v|vi|2|3|4|5|6|7|8|9|10)$/i,'')
+    .trim();
+   if(stem.length>=4){
+    const key='stem:'+stem;
+    if(!buckets.has(key))buckets.set(key,{title:stem,members:[]});
+    buckets.get(key).members.push(g);
+   }
+   // Also catch multi-part franchises whose titles share their first two words.
+   if(words.length>=2&&words[0].length>=3){
+    const key='prefix:'+words.slice(0,2).join(' ');
+    if(!buckets.has(key))buckets.set(key,{title:words.slice(0,2).join(' '),members:[]});
+    buckets.get(key).members.push(g);
+   }
   });
-  for(const [key,members] of buckets){
+  const autoGrouped=new Set();
+  for(const [key,bucket] of buckets){
+   const members=[...new Set(bucket.members)].filter(g=>!autoGrouped.has(g));
    if(members.length<2)continue;
-   const title=key.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+   const title=bucket.title.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
    members.sort((a,b)=>popularityScore(b)-popularityScore(a)||a.name.localeCompare(b.name));
-   members.forEach(g=>grouped.add(g));
+   members.forEach(g=>{grouped.add(g);autoGrouped.add(g);});
    seriesGroups.push({rule:{name:title,icon:'🎮'},members});
   }
   if(!activeFilter.startsWith('series:')&&!requestedSeries)list.filter(g=>!grouped.has(g)).forEach(g=>$('catalog').appendChild(makeCard(g)));
