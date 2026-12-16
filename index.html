@@ -136,13 +136,14 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
  </div>
 </div>
 <script type="module">
+import { TwistyPlayer } from "https://cdn.cubing.net/v0/js/cubing/twisty";
+
 const stage = document.getElementById("rubik-stage");
 const overlay = document.getElementById("rubik-fullscreen");
 const closeButton = document.getElementById("rubik-fullscreen-close");
 const launchButton = document.getElementById("rubik-launch");
 let rubik = null;
 let isOpen = false;
-let loading = false;
 
 function makeScramble() {
   const faces = ["R", "L", "U", "D", "F", "B"];
@@ -158,12 +159,9 @@ function makeScramble() {
   return moves.join(" ");
 }
 
-async function ensureRubik() {
-  if (rubik || loading) return;
-  loading = true;
-  stage.textContent = "Загружаем настоящий 3D-кубик…";
+function initRubik() {
   try {
-    const { TwistyPlayer } = await import("https://cdn.cubing.net/v0/js/cubing/twisty");
+    if (!stage || !overlay) throw new Error("Не найдены контейнеры кубика");
     rubik = new TwistyPlayer({
       puzzle: "3x3x3",
       background: "none",
@@ -174,31 +172,28 @@ async function ensureRubik() {
       experimentalSetupAlg: makeScramble()
     });
     rubik.id = "gamehub-rubik";
-    rubik.setAttribute("aria-label", "Перетаскивай кубик мышью или пальцем, чтобы вращать его грани");
+    rubik.setAttribute("aria-label", "Кубик Рубика: перетаскивай грани, чтобы поворачивать их");
     stage.replaceChildren(rubik);
-    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   } catch (error) {
-    console.error("Не удалось загрузить 3D-кубик:", error);
-    stage.textContent = "Не удалось загрузить 3D-кубик. Проверь подключение к интернету и попробуй ещё раз.";
-    loading = false;
-    return;
+    console.error("Не удалось запустить кубик Рубика:", error);
+    if (stage) stage.textContent = "Не удалось загрузить кубик. Обнови страницу.";
   }
-  loading = false;
 }
+
 function openRubik() {
-  if (isOpen) return;
+  if (!rubik || isOpen) return;
   isOpen = true;
   overlay.classList.add("open");
   document.body.style.overflow = "hidden";
-  ensureRubik();
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
 function closeRubik() {
-  if (!isOpen) return;
+  if (!rubik || !isOpen) return;
   isOpen = false;
   overlay.classList.remove("open");
   document.body.style.overflow = "";
   launchButton?.focus();
+  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
 launchButton?.addEventListener("click", openRubik);
 closeButton?.addEventListener("click", closeRubik);
@@ -208,6 +203,7 @@ overlay?.addEventListener("click", event => {
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && isOpen) closeRubik();
 });
+initRubik();
 </script>
 <script>
 const ZONES_URL='https://raw.githubusercontent.com/freebuisness/assets/main/zones.json';
