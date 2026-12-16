@@ -381,7 +381,7 @@ function render(){
  const featuredIds=new Set(featuredPool.map(g=>g.id));
  const normalizeFeaturedName=v=>(v||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9а-яё]/gi,'');
  const featuredNames=new Set(featuredPool.map(g=>normalizeFeaturedName(g.name)));
- let list=games.filter(g=>{if(!(g.name||'').toLowerCase().includes(q))return false;if(featuredIds.has(g.id)||featuredNames.has(normalizeFeaturedName(g.name)))return false;if(activeFilter.startsWith('series:')){const rule=seriesRules.find(r=>slugifySeries(r.name)===activeFilter.slice(7));return !!rule&&rule.re.test(g.name||'');}return category(g)===activeFilter;});
+ let list=games.filter(g=>{if(!(g.name||'').toLowerCase().includes(q))return false;if(featuredIds.has(g.id)||featuredNames.has(normalizeFeaturedName(g.name)))return false;if(activeFilter.startsWith('series:')){const rule=seriesRules.find(r=>slugifySeries(r.name)===activeFilter.slice(7));return !!rule&&rule.re.test(g.name||'');}return activeFilter==='all'||category(g)===activeFilter;});
  const sort=$('sort').value;
  if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
  else if(sort==='new')list.sort((a,b)=>b.id-a.id);
