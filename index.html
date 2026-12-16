@@ -44,12 +44,12 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 #rubik-fullscreen.open{display:flex}
 #rubik-fullscreen .rubik-dialog{position:relative;width:min(92vw,720px);height:min(88vh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(145deg,#22243a,#141620);box-shadow:0 24px 90px #000b;padding:48px 18px 22px}
 #rubik-fullscreen .rubik-title{position:absolute;top:17px;left:22px;margin:0;font-size:18px;font-weight:800}
-#rubik-stage{width:min(82vw,640px);height:min(72vh,640px);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#rubik-stage{width:min(68vw,540px);height:min(68vh,540px);display:flex;align-items:center;justify-content:center;pointer-events:auto}.rubik-play-area{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:100%}#rubik-controls{width:142px;flex:0 0 142px;display:flex;flex-direction:column;gap:10px}#rubik-controls .rubik-control-title{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#aaa5d8;text-align:center}#rubik-controls .rubik-control-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#rubik-controls button{min-height:36px;border:1px solid #ffffff24;border-radius:9px;background:linear-gradient(145deg,#30334b,#222538);color:#fff;font-weight:800;cursor:pointer}#rubik-controls button:hover{border-color:#9c8cff;background:#39365d}#rubik-controls #rubik-new-scramble{background:linear-gradient(120deg,#6554d9,#3f65c9);border-color:#9c8cff;padding:9px 5px}#rubik-controls .rubik-control-hint{font-size:10px;line-height:1.45;color:#9da3b8;text-align:center}
 #gamehub-rubik{width:100%;height:100%;max-width:640px;max-height:640px;background:transparent!important;touch-action:none;cursor:grab;display:block;pointer-events:auto}
 #gamehub-rubik:active{cursor:grabbing}
 #rubik-fullscreen-close{position:absolute;top:12px;right:14px;width:42px;height:42px;border:1px solid #ffffff35;border-radius:50%;background:#202437;color:#fff;font-size:25px;cursor:pointer}
 #rubik-fullscreen-close:hover{background:#343b55}
-@media(max-width:700px){.head{gap:10px;padding:12px 14px}.rubik-launch{width:112px;height:112px;flex-basis:112px}.rubik-launch svg{width:100%;height:100%}#rubik-fullscreen{padding:8px}#rubik-fullscreen .rubik-dialog{width:96vw;height:86vh;padding:48px 8px 12px;border-radius:14px}#rubik-stage{width:94vw;height:72vh}#rubik-fullscreen-close{top:8px;right:8px}}
+@media(max-width:700px){.head{gap:10px;padding:12px 14px}.rubik-launch{width:112px;height:112px;flex-basis:112px}.rubik-launch svg{width:100%;height:100%}#rubik-fullscreen{padding:8px}#rubik-fullscreen .rubik-dialog{width:96vw;height:94vh;padding:48px 8px 12px;border-radius:14px}.rubik-play-area{flex-direction:column;gap:2px;overflow:auto}#rubik-stage{width:90vw;height:55vh;flex:0 0 55vh}#rubik-controls{width:min(94vw,340px);flex:0 0 auto;gap:6px}#rubik-controls .rubik-control-grid{grid-template-columns:repeat(6,1fr)}#rubik-controls button{min-height:32px;font-size:12px}#rubik-controls .rubik-control-hint{display:none}#rubik-fullscreen-close{top:8px;right:8px}}
 /* Popular ranking and expandable game franchises */
 .series-page-link{grid-column:1/-1;display:inline-flex;width:max-content;max-width:100%;margin:12px 0 0;padding:9px 13px;border:1px solid #7569b8;border-radius:9px;color:#d8d0ff;text-decoration:none;font-size:13px;font-weight:700}.series-page-link:hover{background:#ffffff12}
 body.series-page header,body.series-page .hero,body.series-page main>.section-head:first-of-type,body.series-page #featured,body.series-page #filters{display:none!important}body.series-page main{padding-top:24px}
@@ -107,7 +107,7 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
   <div class="rubik-dialog">
    <h2 class="rubik-title">Кубик Рубика</h2>
    <button id="rubik-fullscreen-close" type="button" aria-label="Закрыть кубик">×</button>
-   <div id="rubik-stage"></div>
+   <div class="rubik-play-area"><div id="rubik-stage"></div><aside id="rubik-controls" aria-label="Управление гранями"><div class="rubik-control-title">ПОВОРОТЫ ГРАНЕЙ</div><div class="rubik-control-grid"><button type="button" data-move="U">U ↻</button><button type="button" data-move="U'">U ↺</button><button type="button" data-move="R">R ↻</button><button type="button" data-move="R'">R ↺</button><button type="button" data-move="F">F ↻</button><button type="button" data-move="F'">F ↺</button><button type="button" data-move="D">D ↻</button><button type="button" data-move="D'">D ↺</button><button type="button" data-move="L">L ↻</button><button type="button" data-move="L'">L ↺</button><button type="button" data-move="B">B ↻</button><button type="button" data-move="B'">B ↺</button></div><button id="rubik-new-scramble" type="button">↻ Новый скрамбл</button><div class="rubik-control-hint">Можно также вращать грани перетаскиванием. Клавиши U R F D L B; Shift — обратный ход.</div></aside></div>
   </div>
  </div>
   <div class="section-head"><h2>Вам может понравится</h2><span class="count" id="featuredCount"></span></div>
@@ -164,6 +164,7 @@ function initRubik() {
     if (!stage || !overlay) throw new Error("Не найдены контейнеры кубика");
     rubik = new TwistyPlayer({
       puzzle: "3x3x3",
+      visualization: "PG3D",
       background: "none",
       hintFacelets: "none",
       controlPanel: "none",
@@ -207,6 +208,7 @@ function closeRubik() {
   document.body.style.overflow = "";
   launchButton?.focus();
 }
+document.getElementById("rubik-controls")?.addEventListener("click", event => { const button = event.target.closest("[data-move]"); if (button && rubik) rubik.experimentalAddMove(button.dataset.move); }); document.getElementById("rubik-new-scramble")?.addEventListener("click", () => { if (!isOpen) return; rubik?.remove(); rubik = null; initRubik(); }); document.addEventListener("keydown", event => { if (!isOpen || !rubik || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return; const face = event.key.toUpperCase(); if ("URFDLB".includes(face)) { event.preventDefault(); rubik.experimentalAddMove(face + (event.shiftKey ? "'" : "")); } });
 launchButton?.addEventListener("click", openRubik);
 closeButton?.addEventListener("click", closeRubik);
 overlay?.addEventListener("click", event => {
