@@ -107,11 +107,18 @@ const rubik = document.getElementById("gamehub-rubik");
 const rubikLarge = document.getElementById("gamehub-rubik-large");
 const rubikOverlay = document.getElementById("rubik-fullscreen");
 const rubikClose = document.getElementById("rubik-fullscreen-close");
-function openRubikFullscreen() {
+async function openRubikFullscreen() {
   if (!rubikOverlay || !rubikLarge) return;
   rubikOverlay.classList.add("open");
   document.body.style.overflow = "hidden";
-  if (rubik.experimentalSetupAlg) rubikLarge.experimentalSetupAlg = rubik.experimentalSetupAlg;
+  try {
+    await customElements.whenDefined("twisty-player");
+    // Каждый раз открываем полноэкранный кубик с новой случайной раскладкой.
+    const scramble = await randomScrambleForEvent("333");
+    rubikLarge.experimentalSetupAlg = scramble;
+  } catch (error) {
+    console.error("Не удалось перемешать полноэкранный кубик:", error);
+  }
 }
 function closeRubikFullscreen() {
   rubikOverlay?.classList.remove("open");
