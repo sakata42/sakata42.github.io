@@ -203,7 +203,15 @@ function installRubikMouseControls(player, attempt = 0) {
       // The drag direction chooses the clockwise/counter-clockwise variant.
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
-      const positive = Math.abs(dx) >= Math.abs(dy) ? dx > 0 : dy < 0;
+      // Determine the turn from the actual swipe tangent around the cube's
+      // projected center. A simple "up/down = clockwise" rule is wrong:
+      // the same downward swipe must turn in opposite directions on the
+      // upper and lower halves of a face.
+      const bounds = canvas.getBoundingClientRect();
+      const rx = drag.x - (bounds.left + bounds.width / 2);
+      const ry = drag.y - (bounds.top + bounds.height / 2);
+      const rotation = rx * dy - ry * dx;
+      const positive = rotation > 0;
       const replay = new PointerEvent("pointerup", {
         bubbles: true,
         cancelable: true,
