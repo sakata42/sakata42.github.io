@@ -53,7 +53,7 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 </div></header>
 <main>
  <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div><div class="hero-icon rubik-widget" aria-label="Интерактивный кубик Рубика">
-  <twisty-player id="gamehub-rubik" puzzle="3x3x3" background="none" hint-facelets="none" control-panel="none"></twisty-player>
+  <twisty-player id="gamehub-rubik" puzzle="3x3x3" background="none" hint-facelets="none" control-panel="none" experimental-drag-input="auto" experimental-move-press-input="auto"></twisty-player>
   <div class="rubik-actions"><button type="button" id="rubik-scramble">Перемешать</button><button type="button" id="rubik-reset">Сбросить</button></div>
  </div></section>
  <div class="section-head"><h2>Вам может понравится</h2><span class="count" id="featuredCount"></span></div>
@@ -84,23 +84,39 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 <script type="module">
 import "https://cdn.cubing.net/v0/js/cubing/twisty";
 import { randomScrambleForEvent } from "https://cdn.cubing.net/v0/js/cubing/scramble";
+
 const rubik = document.getElementById("gamehub-rubik");
 const scrambleButton = document.getElementById("rubik-scramble");
 const resetButton = document.getElementById("rubik-reset");
-scrambleButton?.addEventListener("click", async () => {
-  scrambleButton.disabled = true;
-  scrambleButton.textContent = "Мешаем…";
+
+async function scrambleRubik() {
+  if (!rubik) return;
+  if (scrambleButton) {
+    scrambleButton.disabled = true;
+    scrambleButton.textContent = "Мешаем…";
+  }
   try {
+    await customElements.whenDefined("twisty-player");
     const scramble = await randomScrambleForEvent("333");
-    rubik.experimentalSetupAlg = scramble.toString();
+    rubik.experimentalSetupAlg = scramble;
   } catch (error) {
     console.error("Не удалось перемешать кубик:", error);
+    if (scrambleButton) scrambleButton.textContent = "Повторить";
   } finally {
-    scrambleButton.disabled = false;
-    scrambleButton.textContent = "Перемешать";
+    if (scrambleButton) {
+      scrambleButton.disabled = false;
+      scrambleButton.textContent = "Перемешать";
+    }
   }
+}
+
+// Новый случайный скрамбл при каждой загрузке страницы.
+scrambleRubik();
+
+scrambleButton?.addEventListener("click", scrambleRubik);
+resetButton?.addEventListener("click", () => {
+  if (rubik) rubik.experimentalSetupAlg = "";
 });
-resetButton?.addEventListener("click", () => { rubik.experimentalSetupAlg = ""; });
 </script>
 <script>
 const ZONES_URL='https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json';
