@@ -313,6 +313,7 @@ const POPULARITY_RULES=[
 ];
 function popularityScore(g){const n=(g.name||'').normalize('NFKD').toLowerCase();for(const rule of POPULARITY_RULES)if(rule.re.test(n))return rule.score;return 100;}
 const seriesRules=[
+   {name:'Серия DADISH',icon:'🥕',re:/^(?:dadish\b|daily dadish\b)/i},
    {name:'Five Nights at Freddy’s',icon:'🐻',re:/^five nights at freddy|^fnaf\b/i},
    {name:'Vex',icon:'🏃',re:/^vex\b/i},
    {name:'OvO',icon:'🟣',re:/^ovo(?:\\s|$)/i},
