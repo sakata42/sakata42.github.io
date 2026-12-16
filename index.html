@@ -255,7 +255,7 @@ const POPULARITY_RULES=[
 function popularityScore(g){const n=(g.name||'').normalize('NFKD').toLowerCase();for(const rule of POPULARITY_RULES)if(rule.re.test(n))return rule.score;return 100;}
 function render(){
  const q=$('search').value.trim().toLowerCase();
- const featuredIds=new Set(selectedFeatured.map(g=>g.id));
+ const featuredIds=new Set(); // selectedFeatured is assembled later in render(); avoid temporal-dead-zone crash
  let list=games.filter(g=>(g.name||'').toLowerCase().includes(q)&&(activeFilter==='all'?!featuredIds.has(g.id):category(g)===activeFilter));
  const sort=$('sort').value;
  if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
