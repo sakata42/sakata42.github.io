@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11131a">
+<link rel="dns-prefetch" href="//chiikabu.github.io">
+<link rel="preconnect" href="https://chiikabu.github.io" crossorigin>
+<link rel="prefetch" href="https://chiikabu.github.io/the-browsing-of-isaac/" as="document">
+<title>GameHub — браузерные игры</title>
+<style>
+:root{color-scheme:dark;--bg:#101117;--panel:#191b25;--panel2:#202330;--line:#2c3040;--text:#f4f5fb;--muted:#9ba1b4;--accent:#7968ff;--accent2:#a395ff;--shadow:0 18px 55px #0007}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#29234d 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:10;background:#11131aeb;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.head{max-width:1450px;margin:auto;padding:17px 26px;display:flex;align-items:center;gap:24px}.brand{font-size:24px;font-weight:850;letter-spacing:-1px;white-space:nowrap;color:var(--text);text-decoration:none}.brand span{color:var(--accent2)}
+.searchbox{display:flex;gap:10px;flex:1;max-width:780px;margin-left:auto}.searchbox input{flex:1;min-width:80px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 15px;color:var(--text);outline:none}.searchbox input:focus{border-color:var(--accent)}select,button{font:inherit}.searchbox select,.topbtn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 13px}.topbtn{cursor:pointer}.topbtn:hover,.searchbox select:hover{border-color:var(--accent)}
+main{max-width:1450px;margin:auto;padding:26px}.hero{padding:27px 30px;border:1px solid #51459b66;border-radius:18px;background:linear-gradient(115deg,#28234b,#1a1b29 60%,#22233a);margin:8px 0 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}.hero h1{font-size:clamp(25px,4vw,38px);line-height:1.1;margin:0 0 8px;letter-spacing:-1px}.hero p{margin:0;color:#c1c1d5}.hero-icon{font-size:52px;filter:drop-shadow(0 8px 20px #0008)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:22px 0 13px}.section-head h2{font-size:20px;margin:0}.count{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}.game{overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:13px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;min-width:0}.game:hover{transform:translateY(-4px);border-color:#7567e8;box-shadow:0 12px 28px #0005}.cover{aspect-ratio:16/10;background:linear-gradient(135deg,#292d40,#171923);position:relative;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;color:#c1baff}.game-name{padding:11px 12px 12px;font-weight:650;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.game-meta{font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
+.empty,.loading{padding:35px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 22px}.chip{border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);padding:7px 13px;cursor:pointer}.chip.active,.chip:hover{background:#393265;color:white;border-color:#7164db}
+footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--muted);border-top:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:var(--accent2)}
+.overlay{display:none;position:fixed;inset:0;z-index:30;background:#05060bdc;backdrop-filter:blur(7px);padding:20px;align-items:center;justify-content:center}.overlay.show{display:flex}.player{width:min(1200px,100%);height:min(820px,94vh);background:#101117;border:1px solid #3b3e50;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}.playerbar{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.playerbar strong{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.playerbar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 11px;border-radius:8px;cursor:pointer}.player iframe{width:100%;height:100%;border:0;background:#090a0f}.notice{font-size:12px;color:var(--muted);padding:8px 14px;background:#171923}
+@media(max-width:700px){.head{padding:13px 15px;flex-wrap:wrap;gap:12px}.brand{font-size:21px}.searchbox{order:3;max-width:none;width:100%}main{padding:16px}.hero{padding:22px}.hero-icon{font-size:38px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:11px}.overlay{padding:7px}.player{height:96vh}.playerbar{gap:6px;padding:8px}.playerbar button{padding:7px}}
+.mode-overlay{display:none;position:fixed;inset:0;z-index:60;background:rgba(3,5,12,.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px}
+.mode-overlay.show{display:flex}
+.mode-picker{position:relative;width:min(680px,100%);padding:34px;background:linear-gradient(145deg,#171b29,#0d1019);border:1px solid #454b62;border-radius:20px;box-shadow:0 25px 90px #000b;color:#f5f7ff}
+.mode-picker .eyebrow{color:#8ca7ff;font-size:11px;font-weight:900;letter-spacing:3px;margin:0 0 10px}
+.mode-picker h2{font-size:clamp(25px,5vw,38px);line-height:1.1;margin:0 40px 10px 0;color:#fff}
+.mode-picker .mode-intro{color:#aeb6ca;margin:0 0 25px;font-size:14px}
+.mode-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode-option{min-height:180px;text-align:left;padding:20px;border:1px solid #454b62;border-radius:14px;background:#202638;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;transition:transform .15s,border-color .15s,background .15s}
+.mode-option:hover,.mode-option:focus-visible{transform:translateY(-3px);border-color:#8ca7ff;background:#29334b;outline:none}
+.mode-option .mode-number{font-size:11px;color:#8ca7ff;font-weight:900;letter-spacing:2px}
+.mode-option strong{font-size:23px;margin:19px 0 8px}
+.mode-option small{font-size:13px;line-height:1.5;color:#bac2d5}
+.mode-picker .mode-footnote{font-size:11px;color:#828da5;margin:20px 0 0}
+.mode-picker .mode-close{position:absolute;right:17px;top:15px;border:0;background:transparent;color:#cbd2e2;font-size:27px;cursor:pointer}
+@media(max-width:520px){.mode-picker{padding:25px 18px}.mode-options{grid-template-columns:1fr}.mode-option{min-height:140px}.mode-option strong{margin:12px 0 6px}}#gtaModeOverlay{display:none!important}
+/* Interactive Rubik cube in the hero */
+.hero .rubik-widget{filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:0 0 165px;min-width:155px}
+#gamehub-rubik{width:161px;height:133px;background:transparent!important;--twisty-player-control-panel-height:0px;touch-action:none;cursor:grab;display:block}
+#gamehub-rubik:active{cursor:grabbing}
+#rubik-fullscreen{position:fixed;inset:0;z-index:2500;display:none;align-items:center;justify-content:center;background:rgba(5,7,14,.96);padding:24px}
+#rubik-fullscreen.open{display:flex}
+#rubik-fullscreen .rubik-stage{width:min(94vw,900px);height:min(82vh,760px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+body.rubik-open #gamehub-rubik{position:fixed;z-index:2501;inset:0;margin:auto;transform:none;contain:paint;width:min(82vw,760px);height:min(76vh,700px);pointer-events:auto;touch-action:none;cursor:grab}
+#rubik-fullscreen-close{z-index:2502}
+#rubik-fullscreen-close{position:absolute;top:20px;right:24px;width:48px;height:48px;border:1px solid #ffffff35;border-radius:50%;background:#202437;color:#fff;font-size:27px;cursor:pointer}
+#rubik-fullscreen-close:hover{background:#343b55}
+@media(max-width:700px){.hero .rubik-widget{flex-basis:116px;min-width:108px}#gamehub-rubik{width:105px;height:96px}#rubik-fullscreen{padding:10px}#rubik-fullscreen .rubik-stage{width:96vw;height:76vh}#rubik-fullscreen-close{top:12px;right:12px}}
+/* Popular ranking and expandable game franchises */
+.series-group{grid-column:1/-1;min-width:0;border:1px solid #34324f;background:linear-gradient(135deg,#211f36,#191a29);border-radius:14px;overflow:hidden}
+.series-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;cursor:pointer;font-weight:750;color:#f1efff}
+.series-group>summary::-webkit-details-marker{display:none}
+.series-group>summary:after{content:'＋';color:#aaa1e8;font-size:18px;margin-left:auto}
+.series-group[open]>summary:after{content:'−'}
+.series-group>summary:hover{background:#ffffff08}
+.series-title{font-size:16px}
+.series-count{font-size:12px;font-weight:600;color:#aaa5c6;background:#ffffff0b;padding:5px 9px;border-radius:20px}
+.series-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:0 14px 15px}
+@media(max-width:520px){.series-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 10px 12px}.series-group>summary{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="head">
+ <a class="brand" href="./" title="Обновить страницу" aria-label="GameHub — обновить страницу">GAME<span>HUB</span></a>
+ <div class="searchbox"><input id="search" type="search" placeholder="Поиск игр..." autocomplete="off"><select id="sort"><option value="popular">Сначала популярные</option><option value="name">По названию</option><option value="new">По ID</option></select></div>
+ <button class="topbtn" id="settings">⚙ Настройки</button>
+</div></header>
+<main>
+ <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div><div class="hero-icon rubik-widget" aria-label="Интерактивный кубик Рубика">
+  <twisty-player id="gamehub-rubik" puzzle="3x3x3" background="none" hint-facelets="none" control-panel="none" experimental-drag-input="enabled" experimental-move-press-input="basic" aria-label="Кубик Рубика: перетаскивай грани, чтобы поворачивать их"></twisty-player>
+  
+ </div></section>
+ <div id="rubik-fullscreen" role="dialog" aria-modal="true" aria-label="Кубик Рубика на весь экран">
+   <button id="rubik-fullscreen-close" type="button" aria-label="Закрыть кубик">×</button>
+   <div class="rubik-stage" id="rubik-stage"></div>
+  </div>
+  <div class="section-head"><h2>Вам может понравится</h2><span class="count" id="featuredCount"></span></div>
+ <div class="grid" id="featured"><div class="loading">Загружаем игры...</div></div>
+ <div class="section-head"><h2>Все игры</h2><span class="count" id="allCount"></span></div>
+ <div class="chips" id="filters" aria-label="Категории игр"></div>
+ <div class="grid" id="catalog"><div class="loading">Подключаем каталог...</div></div>
+</main>
+<footer><span>GameHub Local · Неофициальный игровой каталог</span><span id="status">Подключение к каталогу...</span></footer>
+<div class="overlay" id="overlay"><div class="player">
+ <div class="playerbar"><strong id="gameTitle">Игра</strong><button id="newTab">↗ Новая вкладка</button><button id="full">⛶ На весь экран</button><button id="close">✕ Закрыть</button></div>
+ <div class="notice" id="gameNotice">Игра загружается с внешнего игрового хранилища. Для запуска требуется интернет.</div>
+ <iframe id="frame" allow="autoplay; fullscreen; gamepad; keyboard; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer"></iframe>
+</div></div>
+<div class="mode-overlay" id="gtaModeOverlay" role="dialog" aria-modal="true" aria-labelledby="gtaModeTitle">
+ <div class="mode-picker">
+  <button class="mode-close" id="gtaModeClose" type="button" aria-label="Закрыть">×</button>
+  <p class="eyebrow">WASM ARCADE · GRAND THEFT AUTO V</p>
+  <h2 id="gtaModeTitle">Выбери режим игры</h2>
+  <p class="mode-intro">Сначала выбери, как хочешь начать. После выбора загрузится GTA V.</p>
+  <div class="mode-options">
+   <button class="mode-option" type="button" data-gta-mode="sandbox"><span class="mode-number">01 / FREE ROAM</span><strong>Sandbox</strong><small>Свободное исследование карты и города без прохождения сюжетной кампании.</small></button>
+   <button class="mode-option" type="button" data-gta-mode="story"><span class="mode-number">02 / CAMPAIGN</span><strong>Story</strong><small>Сюжетный режим с Майклом, Франклином и Тревором.</small></button>
+  </div>
+  <p class="mode-footnote">Игра загружается с внешнего сервера WASM Arcade. Для запуска нужен браузер с поддержкой WebGPU.</p>
+ </div>
+</div>
+<script type="module">
+import "https://cdn.cubing.net/v0/js/cubing/twisty";
+import { randomScrambleForEvent } from "https://cdn.cubing.net/v0/js/cubing/scramble";
+
+const rubik = document.getElementById("gamehub-rubik");
+const rubikOverlay = document.getElementById("rubik-fullscreen");
+const rubikClose = document.getElementById("rubik-fullscreen-close");
+
+// Не переносим twisty-player между контейнерами: повторное подключение
+// Web Component могло создавать визуальные дубликаты и ломать ввод мышью.
+function openRubikFullscreen() {
+  if (!rubikOverlay || !rubik) return;
+  rubikOverlay.classList.add("open");
+  document.body.classList.add("rubik-open");
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+}
+function closeRubikFullscreen() {
+  rubikOverlay?.classList.remove("open");
+  document.body.classList.remove("rubik-open");
+  document.body.style.overflow = "";
+  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+}
+
+// Обычные клики и перетаскивания остаются управлением кубиком.
+// Полноэкранный режим открывается двойным щелчком, чтобы не перехватывать
+// нажатия граней, которыми пользователь собирает куб.
+rubik?.addEventListener("dblclick", event => {
+  event.preventDefault();
+  openRubikFullscreen();
+});
+rubikClose?.addEventListener("click", closeRubikFullscreen);
+rubikOverlay?.addEventListener("click", event => {
+  if (event.target === rubikOverlay) closeRubikFullscreen();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && rubikOverlay?.classList.contains("open")) closeRubikFullscreen();
+});
+
+async function scrambleRubik() {
+  if (!rubik) return;
+  try {
+    await customElements.whenDefined("twisty-player");
+    const scramble = await randomScrambleForEvent("333");
+    rubik.experimentalSetupAlg = scramble;
+  } catch (error) {
+    console.error("Не удалось перемешать кубик:", error);
+  }
+}
+
+// Новая случайная раскладка при каждой загрузке страницы.
+scrambleRubik();
+</script>
+<script>
+const ZONES_URL='https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json';
+const COVER_URL='https://cdn.jsdelivr.net/gh/freebuisness/covers@main';
+const HTML_URL='https://cdn.jsdelivr.net/gh/freebuisness/html@main';
+
+// ↓ сюда вставьте ваши массивы без изменений ↓
+// const GAMINGRETRO_GAMES = [...];
+// const PORTEDGAMES_FREE_GAMES = [...];
+// const PORTED2BROWSER_GAMES = [...];
+// const WASM_FLASH_GAMES = [...];   // если есть
+
+// ---------- состояние ----------
+let games = [];
+let featured = [];
+let activeFilter = 'all';
+let currentUrl = '';
+let currentBlobUrl = '';
+let openRequestId = 0;
+
+const $ = id => document.getElementById(id);
+
+// ---------- утилиты ----------
+const normName = v => {
+  let n = (v || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9а-яё]/gi, '');
+  n = n.replace(/^gta/, 'grandtheftauto').replace(/^nfs/, 'needforspeed');
+  return n;
+};
+
+function gameUrl(g) {
+  if (!g) return '';
+  if (g.url) return g.url;
+  if (g.page) return g.page;
+  return '';
+}
+
+function makeCard(g) {
+  const card = document.createElement('article');
+  card.className = 'game';
+  card.dataset.id = g.id ?? '';
+  card.dataset.url = gameUrl(g);
+  card.dataset.name = g.name ?? '';
+
+  const cover = document.createElement('div');
+  cover.className = 'cover';
+  if (g.cover) {
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.src = g.cover;
+    img.alt = '';
+    img.onerror = () => { img.style.display = 'none'; };
+    cover.appendChild(img);
+  }
+  const fb = document.createElement('div');
+  fb.className = 'fallback';
+  fb.textContent = '🎮';
+  cover.appendChild(fb);
+
+  const name = document.createElement('div');
+  name.className = 'game-name';
+  name.textContent = g.name ?? 'Без названия';
+
+  const meta = document.createElement('div');
+  meta.className = 'game-meta';
+  meta.textContent = g.sourceCategory || g.genre || g.platform || '';
+  name.appendChild(meta);
+
+  card.appendChild(cover);
+  card.appendChild(name);
+
+  card.addEventListener('click', () => openGame(g));
+  return card;
+}
+
+// ---------- фильтры ----------
+function renderFilters() {
+  const box = $('filters');
+  if (!box) return;
+  const cats = ['all', ...new Set(games.map(g => g.sourceCategory || g.genre).filter(Boolean))];
+  box.replaceChildren();
+  cats.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (c === activeFilter ? ' active' : '');
+    b.dataset.filter = c;
+    b.textContent = c === 'all' ? 'Все' : c;
+    box.appendChild(b);
+  });
+}
+
+// ---------- рендер ----------
+function render() {
+  if (!games.length) return;
+
+  const q = ($('search')?.value || '').trim().toLowerCase();
+  const sort = $('sort')?.value || 'popular';
+
+  let list = games.slice();
+  if (activeFilter !== 'all') {
+    list = list.filter(g => (g.sourceCategory || g.genre) === activeFilter);
+  }
+  if (q) {
+    list = list.filter(g => (g.name || '').toLowerCase().includes(q));
+  }
+  if (sort === 'name') {
+    list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+  } else if (sort === 'new') {
+    list.sort((a, b) => String(b.id ?? '').localeCompare(String(a.id ?? '')));
+  }
+
+  // «Популярное» — первые 12 из отфильтрованного списка
+  featured = list.slice(0, 12);
+
+  const featBox = $('featured');
+  if (featBox) {
+    featBox.replaceChildren();
+    featured.forEach(g => featBox.appendChild(makeCard(g)));
+    const fc = $('featuredCount');
+    if (fc) fc.textContent = featured.length + ' игр';
+  }
+
+  const catBox = $('catalog');
+  if (catBox) {
+    catBox.replaceChildren();
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'Ничего не найдено';
+      catBox.appendChild(empty);
+    } else {
+      list.forEach(g => catBox.appendChild(makeCard(g)));
+    }
+    const ac = $('allCount');
+    if (ac) ac.textContent = list.length + ' игр';
+  }
+
+  renderFilters();
+}
+
+// ---------- загрузка каталога ----------
+async function load() {
+  try {
+    const r = await fetch(ZONES_URL + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    const baseGames = (Array.isArray(data) ? data : (data.games || []))
+      .filter(g => g.id >= 0 && g.name && g.url);
+
+    // --- спец-игры ---
+    const isaacGame = baseGames.find(g => /binding of issac|binding of isaac/i.test(g.name || ''));
+    if (isaacGame) {
+      isaacGame.name = 'The Binding of Isaac: Repentance+';
+      isaacGame.url = 'https://chiikabu.github.io/the-browsing-of-isaac/';
+      isaacGame.externalSite = true;
+      isaacGame.author = 'Browser port';
+      isaacGame.cover = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/250900/library_600x900.jpg';
+    }
+
+    const gtaUrl = 'https://yandex.com/games/id/app/grand-drive-auto-vice-miami-620193?utm_source=distrib&is-united-page=1&skip-guard=1&header=no&utm_medium=goodmediasoftware&clid=13924144&flags=%7B%22adv_sticky_banner_disabled%22%3Atrue%7D';
+    const gtaGame = baseGames.find(g => {
+      const n = (g.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      return n.includes('grandtheftautovicecity') || n.includes('gtavicecity');
+    });
+    if (gtaGame) {
+      gtaGame.name = 'Grand Theft Auto: Vice City';
+      gtaGame.url = gtaUrl;
+      gtaGame.externalSite = false;
+      gtaGame.directFrame = true;
+      gtaGame.author = 'Direct game';
+      gtaGame.cover = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12110/library_600x900.jpg';
+    } else {
+      baseGames.push({ id: 999999, name: 'Grand Theft Auto: Vice City', url: gtaUrl, externalSite: false, directFrame: true, author: 'Direct game' });
+    }
+
+    const gta3Game = baseGames.find(g => /grand theft auto iii|grand theft auto 3|gta iii|gta 3/i.test(g.name || ''));
+    if (gta3Game) {
+      gta3Game.name = 'Grand Theft Auto III';
+      gta3Game.url = 'https://wasmarcade.com/gta3';
+      gta3Game.cover = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12100/library_600x900.jpg';
+      gta3Game.externalSite = true;
+      gta3Game.gta3Mode = true;
+      gta3Game.author = 'WASM Arcade · WebAssembly';
+    } else {
+      baseGames.push({ id: 999997, name: 'Grand Theft Auto III', url: 'https://wasmarcade.com/gta3', cover: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12100/library_600x900.jpg', externalSite: true, gta3Mode: true, author: 'WASM Arcade · WebAssembly' });
+    }
+
+    const gta5Game = baseGames.find(g => /grand theft auto v|grand theft auto 5|gta v/i.test(g.name || ''));
+    if (gta5Game) {
+      gta5Game.name = 'Grand Theft Auto V';
+      gta5Game.url = 'https://gta5.wasmarcade.com/?mode=story';
+      gta5Game.cover = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/library_600x900.jpg';
+      gta5Game.externalSite = false;
+      gta5Game.gta5Mode = true;
+      gta5Game.author = 'WASM Arcade · WebGPU';
+    } else {
+      baseGames.push({ id: 999998, name: 'Grand Theft Auto V', url: 'https://gta5.wasmarcade.com/?mode=story', cover: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/library_600x900.jpg', externalSite: false, gta5Mode: true, author: 'WASM Arcade · WebGPU' });
+    }
+
+    const gtaSaGame = baseGames.find(g => /grand theft auto san andreas|gta san andreas|san andreas/i.test(g.name || ''));
+    if (gtaSaGame) {
+      gtaSaGame.name = 'Grand Theft Auto: San Andreas';
+      gtaSaGame.url = 'https://wasmarcade.com/san-andreas';
+      gtaSaGame.cover = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12120/library_600x900.jpg';
+      gtaSaGame.externalSite = true;
+      gtaSaGame.gtaSaMode = true;
+      gtaSaGame.author = 'WASM Arcade · WebAssembly';
+    } else {
+      baseGames.push({ id: 999995, name: 'Grand Theft Auto: San Andreas', url: 'https://wasmarcade.com/san-andreas', cover: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12120/library_600x900.jpg', externalSite: true, gtaSaMode: true, author: 'WASM Arcade · WebAssembly' });
+    }
+
+    const minecraftGame = baseGames.find(g => /mcraft|minecraft web client/i.test(g.name || ''));
+    if (minecraftGame) {
+      minecraftGame.name = 'Minecraft';
+      minecraftGame.url = 'https://mcraft.fun/';
+      minecraftGame.cover = 'https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/NewKeyArt_Header.jpg?v=1721399004773';
+      minecraftGame.externalSite = true;
+      minecraftGame.minecraftWeb = true;
+      minecraftGame.author = 'Minecraft Web Client';
+    } else {
+      baseGames.push({ id: 999994, name: 'Minecraft', url: 'https://mcraft.fun/', cover: 'https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/NewKeyArt_Header.jpg?v=1721399004773', externalSite: true, minecraftWeb: true, author: 'Minecraft Web Client' });
+    }
+
+    // --- дедупликация ---
+    const seenNames = new Set(baseGames.map(g => normName(g.name)));
+    const imported = (typeof WASM_FLASH_GAMES !== 'undefined' ? WASM_FLASH_GAMES : [])
+      .filter(g => { const k = normName(g.name); if (!k || seenNames.has(k)) return false; seenNames.add(k); return true; });
+    const importedP2B = (typeof PORTED2BROWSER_GAMES !== 'undefined' ? PORTED2BROWSER_GAMES : [])
+      .filter(g => { const k = normName(g.name); if (!k || seenNames.has(k)) return false; seenNames.add(k); return true; });
+    const importedPG = (typeof PORTEDGAMES_FREE_GAMES !== 'undefined' ? PORTEDGAMES_FREE_GAMES : [])
+      .filter(g => { const k = normName(g.name); if (!k || seenNames.has(k)) return false; seenNames.add(k); return true; });
+    const importedGR = (typeof GAMINGRETRO_GAMES !== 'undefined' ? GAMINGRETRO_GAMES : [])
+      .filter(g => { const k = normName(g.name); if (!k || seenNames.has(k)) return false; seenNames.add(k); return true; });
+
+    games = [...baseGames, ...imported, ...importedP2B, ...importedPG, ...importedGR]
+      .filter(g => !/minecraft/i.test(g.name || '') || g.minecraftWeb);
+
+    $('status').textContent = 'Каталог загружен · ' + games.length + ' игр';
+    render();
+  } catch (e) {
+    console.error('load:', e);
+    $('catalog').innerHTML = '<div class="empty">Не удалось загрузить каталог. Проверь подключение к интернету и обнови страницу.<br><br>' + e.message + '</div>';
+    $('featured').innerHTML = '';
+    $('status').textContent = 'Ошибка загрузки каталога';
+  }
+}
+
+// ---------- запуск игры ----------
+function launchGta5(mode) {
+  const url = 'https://gta5.wasmarcade.com/?mode=story';
+  openRequestId++;
+  currentUrl = url;
+  if (currentBlobUrl) { URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = ''; }
+  const gameTab = window.open(url, '_blank', 'noopener,noreferrer');
+  const frame = $('frame');
+  if (frame) { frame.src = 'about:blank'; frame.removeAttribute('srcdoc'); frame.removeAttribute('sandbox'); }
+  $('gameTitle').textContent = 'Grand Theft Auto V';
+  $('gameNotice').textContent = gameTab
+    ? 'GTA V открыта в новой вкладке.'
+    : 'Браузер заблокировал новую вкладку. Разреши всплывающие окна для GameHub и нажми на игру ещё раз.';
+  $('overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+async function openGame(g) {
+  if (g.gta5Mode) { launchGta5('story'); return; }
+  const requestId = ++openRequestId;
+  const url = gameUrl(g);
+  if (!url) return;
+  currentUrl = url;
+  if (currentBlobUrl) { URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = ''; }
+
+  const frame = $('frame');
+  $('gameTitle').textContent = g.name;
+  $('gameNotice').textContent = 'Загрузка файлов игры: ' + g.name + '...';
+  frame.src = 'about:blank';
+  frame.removeAttribute('srcdoc');
+  $('overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if (g.pvzWeb) {
+    frame.removeAttribute('sandbox');
+    frame.setAttribute('allow', 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write');
+    frame.src = url;
+    $('gameNotice').textContent = 'Plants vs. Zombies загружается во встроенном окне GameHub.';
+    return;
+  }
+  if (g.fallout2Web) {
+    window.open(url, '_blank', 'noopener');
+    $('gameNotice').textContent = 'Fallout 2 открыта в новой вкладке.';
+    return;
+  }
+  if (g.subwaySurfers) {
+    frame.removeAttribute('sandbox');
+    frame.setAttribute('allow', 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write');
+    frame.src = url;
+    $('gameNotice').textContent = 'Subway Surfers: Barcelona загружается во встроенном окне GameHub.';
+    return;
+  }
+  if (g.shadowFight2) {
+    frame.src = url;
+    $('gameNotice').textContent = 'Shadow Fight 2 загружается во встроенном окне GameHub.';
+    return;
+  }
+  if (g.geometryDash) {
+    frame.src = url;
+    $('gameNotice').textContent = 'Geometry Dash запущена во встроенном окне GameHub.';
+    return;
+  }
+  if (typeof g.url === 'string' && g.url.startsWith('{HTML_URL}/')) {
+    frame.src = url;
+    $('gameNotice').textContent = 'Игра открыта во встроенном окне. Кнопка «Новая вкладка» откроет её отдельно.';
+    return;
+  }
+  if (g.directFrame) {
+    window.open(url, '_blank', 'noopener');
+    $('gameNotice').textContent = 'Game opened in a new tab. Allow pop-ups for GameHub if needed.';
+    return;
+  }
+
+  try {
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    let html = await response.text();
+    if (requestId !== openRequestId) return;
+    const base = url.substring(0, url.lastIndexOf('/') + 1);
+    if (/<base\b/i.test(html)) {
+      html = html.replace(/<base\b([^>]*?)href=(['"])[^'"]*\2/i, (m, a, q) => '<base' + a + 'href=' + q + base + q);
+    } else if (/<head[^>]*>/i.test(html)) {
+      html = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + base + '">');
+    } else {
+      html = '<base href="' + base + '">' + html;
+    }
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    currentBlobUrl = URL.createObjectURL(blob);
+    $('frame').src = currentBlobUrl;
+    $('gameNotice').textContent = 'Игра загружена: ' + g.name;
+  } catch (error) {
+    if (requestId !== openRequestId) return;
+    $('gameNotice').textContent = 'Не удалось загрузить игру: ' + error.message;
+  }
+}
+
+function closeGame() {
+  openRequestId++;
+  $('overlay').classList.remove('show');
+  $('gtaModeOverlay').classList.remove('show');
+  const frame = $('frame');
+  if (frame) {
+    frame.src = 'about:blank';
+    frame.removeAttribute('srcdoc');
+    frame.removeAttribute('sandbox');
+    frame.setAttribute('allow', 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write');
+  }
+  if (currentBlobUrl) { URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = ''; }
+  document.body.style.overflow = '';
+}
+
+// ---------- события ----------
+$('search')?.addEventListener('input', render);
+$('sort')?.addEventListener('change', render);
+$('filters')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-filter]');
+  if (!b) return;
+  activeFilter = b.dataset.filter;
+  render();
+});
+$('close').onclick = closeGame;
+$('gtaModeClose').onclick = () => { $('gtaModeOverlay').classList.remove('show'); document.body.style.overflow = ''; };
+document.querySelectorAll('[data-gta-mode]').forEach(b => b.addEventListener('click', () => launchGta5(b.dataset.gtaMode)));
+$('gtaModeOverlay').addEventListener('click', e => { if (e.target === $('gtaModeOverlay')) { $('gtaModeOverlay').classList.remove('show'); document.body.style.overflow = ''; } });
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay')) closeGame(); });
+$('full').onclick = () => { $('frame').requestFullscreen?.(); };
+$('newTab').onclick = () => {
+  if (currentBlobUrl) window.open(currentBlobUrl, '_blank', 'noopener');
+  else if (currentUrl) window.open(currentUrl, '_blank', 'noopener');
+};
+$('settings').onclick = () => alert('GameHub Local\nКаталог загружается из публичного CDN. Игры открываются во встроенном окне.');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGame(); });
+
+// ---------- старт ----------
+load();
+</script>
+<style id="game-assistant-widget">#gh-ai-launch{position:fixed;right:26px;bottom:25px;z-index:90;display:flex;align-items:center;gap:10px;padding:13px 19px 13px 14px;border:1px solid #a99eff88;border-radius:16px;background:linear-gradient(115deg,#8b5cf6 0%,#635bff 52%,#3978ed 100%);color:#fff;font:750 14px/1 Segoe UI,Arial;letter-spacing:.15px;box-shadow:0 10px 35px #604bff55,0 3px 10px #0008,inset 0 1px #ffffff55;cursor:pointer;transition:transform .2s,box-shadow .2s,filter .2s}
+#gh-ai-launch:before{content:'✦';display:grid;place-items:center;width:29px;height:29px;border-radius:10px;background:#ffffff25;font-size:18px;box-shadow:inset 0 1px #ffffff55}
+#gh-ai-launch:hover{transform:translateY(-3px);filter:brightness(1.09);box-shadow:0 14px 42px #604bff77,0 4px 12px #0008}
+#gh-ai-panel{position:fixed;right:25px;bottom:91px;z-index:91;width:min(420px,calc(100vw - 28px));height:min(640px,calc(100vh - 120px));display:none;flex-direction:column;background:linear-gradient(155deg,#171a2a 0%,#111522 55%,#11131e 100%);border:1px solid #8b83d955;border-radius:23px;box-shadow:0 28px 90px #000c,0 0 55px #6655ff20,inset 0 1px #ffffff12;overflow:hidden;color:#f4f5ff;font:14px/1.5 Inter,Segoe UI,Arial;backdrop-filter:blur(24px);transform-origin:bottom right}
+#gh-ai-panel.open{display:flex;animation:gh-ai-pop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes gh-ai-pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+#gh-ai-head{position:relative;padding:17px 18px;background:linear-gradient(115deg,#28234b,#1d2340 62%,#1b2b4a);border-bottom:1px solid #7770b844;display:flex;align-items:center;gap:12px;min-height:76px}
+#gh-ai-head:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#a99affaa,#61a5ff88,transparent)}
+#gh-ai-head>div:first-child{width:41px;height:41px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#9b75ff,#536bff);font-size:21px;box-shadow:0 5px 18px #7968ff66,inset 0 1px #ffffff77}
+#gh-ai-head strong{font-size:15px;font-weight:800;letter-spacing:.1px}#gh-ai-head small{display:block;color:#aeb8d4;font-size:11px;margin-top:3px}
+#gh-ai-head small:before{content:'';display:inline-block;width:6px;height:6px;margin:0 6px 1px 0;border-radius:50%;background:#57e6a1;box-shadow:0 0 8px #57e6a1}
+#gh-ai-close{margin-left:auto;width:33px;height:33px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff0b;color:#dce1f6;font-size:22px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}#gh-ai-close:hover{background:#ffffff20;transform:rotate(90deg)}
+#gh-ai-messages{padding:18px 15px 15px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#555078 transparent;background:radial-gradient(ellipse at 0 0,#7162ff0c,transparent 55%)}
+.gh-ai-msg{max-width:91%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 12px #0002;animation:gh-ai-msg-in .16s ease-out}
+@keyframes gh-ai-msg-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.gh-ai-msg.bot{align-self:flex-start;background:linear-gradient(145deg,#242a40,#202538);border:1px solid #68749a38;border-top-left-radius:5px;color:#e8ebfa}
+.gh-ai-msg.user{align-self:flex-end;background:linear-gradient(130deg,#7158e9,#5268d9);border:1px solid #b6a8ff55;border-top-right-radius:5px;color:white}
+.gh-ai-msg.bot{line-height:1.62}.gh-ai-msg.bot p{margin:0 0 9px}.gh-ai-msg.bot p:last-child{margin-bottom:0}.gh-ai-msg.bot h1,.gh-ai-msg.bot h2,.gh-ai-msg.bot h3{margin:9px 0 6px;line-height:1.3;color:#fff}.gh-ai-msg.bot ul,.gh-ai-msg.bot ol{margin:6px 0;padding-left:22px}.gh-ai-msg.bot li{margin:4px 0}.gh-ai-msg.bot code{background:#131827;border:1px solid #ffffff12;padding:2px 5px;border-radius:5px;font:.92em Consolas,monospace}.gh-ai-msg.bot pre{background:#111624;border:1px solid #ffffff16;padding:11px;border-radius:10px;overflow:auto}.gh-ai-msg.bot pre code{padding:0;border:0}.gh-ai-msg.bot blockquote{margin:7px 0;padding:5px 11px;border-left:3px solid #8876ff;color:#c9cbe0}.gh-ai-msg.bot a{color:#bcb0ff;text-decoration:underline}
+#gh-ai-form{display:flex;align-items:flex-end;gap:9px;padding:13px 14px 14px;border-top:1px solid #ffffff12;background:linear-gradient(180deg,#151a29,#111520)}
+#gh-ai-input{min-width:0;flex:1;resize:none;max-height:115px;min-height:44px;border:1px solid #59608066;border-radius:14px;background:#20263a;color:white;padding:12px 13px;outline:none;font:14px/1.4 Segoe UI,Arial;transition:border-color .15s,box-shadow .15s}#gh-ai-input::placeholder{color:#8992b0}#gh-ai-input:focus{border-color:#8878ff;box-shadow:0 0 0 3px #7968ff20}
+#gh-ai-send{width:44px;height:44px;flex:0 0 44px;border:1px solid #a99aff77;border-radius:13px;background:linear-gradient(145deg,#8b6aff,#5369ec);color:white;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 5px 15px #6555dd44;transition:transform .15s,filter .15s}#gh-ai-send:hover{transform:translateY(-2px);filter:brightness(1.12)}#gh-ai-send:disabled{opacity:.5;cursor:wait;transform:none}
+#gh-ai-stop{display:none;height:44px;flex:0 0 auto;padding:0 13px;border:1px solid #ff8c9a66;border-radius:12px;background:linear-gradient(145deg,#8f3e59,#672d49);color:#fff;font:650 12px Segoe UI,Arial;white-space:nowrap;cursor:pointer;box-shadow:0 5px 15px #8f3e5933;transition:filter .15s,transform .15s}
+#gh-ai-stop:hover{filter:brightness(1.13);transform:translateY(-1px)}
+#gh-ai-stop:focus-visible{outline:2px solid #ffb8c2;outline-offset:3px}
+#gh-ai-form.generating #gh-ai-stop{display:block}
+#gh-ai-form.generating #gh-ai-send{display:none}
+#gh-ai-messages::-webkit-scrollbar{width:6px}#gh-ai-messages::-webkit-scrollbar-thumb{background:#5b587a;border-radius:9px}
+@media(max-width:520px){#gh-ai-launch{right:14px;bottom:14px;padding:11px 15px 11px 11px;border-radius:14px}#gh-ai-launch:before{width:27px;height:27px}#gh-ai-panel{right:8px;bottom:73px;width:calc(100vw - 16px);height:min(650px,calc(100vh - 88px));border-radius:20px}}
+@media(prefers-reduced-motion:reduce){#gh-ai-panel.open,.gh-ai-msg{animation:none}#gh-ai-launch,#gh-ai-close,#gh-ai-send{transition:none}}</style>
+<button id="gh-ai-launch" type="button"><span>GameHub AI</span></button>
+<section id="gh-ai-panel" aria-label="ИИ-советчик игр">
+ <div id="gh-ai-head"><div>✦</div><div><strong>GameHub AI</strong><small>Игровой помощник онлайн</small></div><button id="gh-ai-close" type="button" aria-label="Закрыть">×</button></div>
+ <div id="gh-ai-messages"><div class="gh-ai-msg bot">Привет! Я GameHub AI — помогу найти игру под настроение, подобрать похожие проекты или сравнить варианты из каталога.</div></div>
+ <form id="gh-ai-form"><textarea id="gh-ai-input" rows="1" placeholder="Например: посоветуй гонки или хоррор..." required></textarea><button id="gh-ai-send" type="submit">➤</button><button id="gh-ai-stop" type="button">■ Остановить</button></form>
+</section>
+<script id="game-assistant-widget">
+(()=>{
+ const ENDPOINT='https://restless-shape-e754.nigerlandez55.workers.dev';
+ const MODEL='nvidia/nemotron-3-ultra-550b-a55b';
+ const panel=document.getElementById('gh-ai-panel'),launch=document.getElementById('gh-ai-launch'),close=document.getElementById('gh-ai-close'),box=document.getElementById('gh-ai-messages'),form=document.getElementById('gh-ai-form'),input=document.getElementById('gh-ai-input'),send=document.getElementById('gh-ai-send');
+ const history=[];let activeController=null;const stopButton=document.getElementById('gh-ai-stop');stopButton.addEventListener('click',()=>{if(activeController)activeController.abort();});
+ const descriptions={action:'Экшен: динамичные сражения, исследование и прохождение уровней или миссий.',adventure:'Приключение: путешествие, сюжет, исследование мира и выполнение заданий.',shooter:'Шутер: стрельба, оружие и боевые столкновения.',racing:'Гонки: управление транспортом, заезды, трассы и соревнование на скорость.',sports:'Спортивная игра: соревнования и матчи по разным видам спорта.',strategy:'Стратегия: планирование, управление ресурсами и тактические решения.',simulation:'Симулятор: управление системами, строительством или повседневными процессами.',arcade:'Аркада: короткие динамичные испытания, реакция и набор очков.',puzzle:'Головоломка: логические задачи, поиск решений и работа с закономерностями.',music:'Музыкальная игра: ритм, музыка и точность нажатий.',openworld:'Открытый мир: свободное исследование локаций и активности в большом игровом пространстве.'};
+ function catalogContext(){const list=Array.isArray(window.games)?window.games:(typeof games!=='undefined'?games:[]);return list.map(g=>({name:g.name,genre:g.genre||g.sourceCategory||'не указан',platform:g.platform||'браузер',about:descriptions[g.sourceCategory]||descriptions[String(g.genre||'').toLowerCase()]||'Описание по названию и известной информации об игре; не выдумывай неподтверждённые детали.',launch:g.url||''}));}
+ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function inlineFormat(value){let t=escapeHtml(value);t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>').replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g,'<em>$1</em>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>');return t;}
+ function renderMarkdown(value){const lines=String(value).replace(/\r/g,'').split('\n');let out='',paragraph=[],list='',code=false,codeLines=[];const flushP=()=>{if(paragraph.length){out+='<p>'+paragraph.map(inlineFormat).join('<br>')+'</p>';paragraph=[];}};const flushL=()=>{if(list){out+='</'+list+'>';list='';}};for(const line of lines){if(line.trim().startsWith('\x60\x60\x60')){flushP();flushL();if(code){out+='<pre><code>'+escapeHtml(codeLines.join('\n'))+'</code></pre>';codeLines=[];code=false;}else code=true;continue;}if(code){codeLines.push(line);continue;}let m;if((m=line.match(/^\s{0,3}(#{1,3})\s+(.+)$/))){flushP();flushL();const n=m[1].length;out+='<h'+n+'>'+inlineFormat(m[2])+'</h'+n+'>';continue;}if(!line.trim()){flushP();flushL();continue;}if(/^\s{0,3}>/.test(line)){flushP();flushL();out+='<blockquote>'+inlineFormat(line.replace(/^\s{0,3}>\s?/,''))+'</blockquote>';continue;}if((m=line.match(/^\s*[-*+]\s+(.+)$/))){flushP();if(list!=='ul'){flushL();out+='<ul>';list='ul';}out+='<li>'+inlineFormat(m[1])+'</li>';continue;}if((m=line.match(/^\s*\d+[.)]\s+(.+)$/))){flushP();if(list!=='ol'){flushL();out+='<ol>';list='ol';}out+='<li>'+inlineFormat(m[1])+'</li>';continue;}flushL();paragraph.push(line);}flushP();flushL();if(code)out+='<pre><code>'+escapeHtml(codeLines.join('\n'))+'</code></pre>';return out;}
+ function add(text,who){const el=document.createElement('div');el.className='gh-ai-msg '+who;if(who==='bot')el.innerHTML=renderMarkdown(text);else el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;return el;}
+ launch.onclick=()=>panel.classList.toggle('open');close.onclick=()=>panel.classList.remove('open');
+ form.addEventListener('submit',async e=>{e.preventDefault();const question=input.value.trim();if(!question)return;add(question,'user');input.value='';send.disabled=true;form.classList.add('generating');activeController=new AbortController();const wait=add('','bot');let answer='';try{const catalog=catalogContext();const system='Ты — GameHub AI, встроенный ИИ-советчик ИСКЛЮЧИТЕЛЬНО по видеоиграм сайта GameHub. Помогай выбирать игры, искать варианты по жанру, сюжету, настроению, сложности и устройству; сравнивай игры; объясняй, о чём каждая игра; предлагай похожие игры. Ниже полный актуальный список игр сайта в JSON. Считай его единственным источником того, какие игры есть на сайте. Рекомендуй только игры из этого списка, не придумывай отсутствующие названия. Если спрашивают про игру из каталога — объясни жанр и суть; если описание неизвестно, честно обозначь, что это краткое описание по жанру/названию, не выдумывай сюжет. Учитывай платформу и жанр из данных. Отвечай по-русски, дружелюбно и конкретно. Для рекомендаций обычно давай 3–6 вариантов с коротким объяснением. Если вопрос не об играх, вежливо верни разговор к подбору игр. Не утверждай, что проверил производительность или запуск, если этого нет в данных. Полный каталог JSON: '+JSON.stringify(catalog);const messages=[{role:'system',content:system},...history.slice(-10),{role:'user',content:question}];const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'text/event-stream'},body:JSON.stringify({model:MODEL,messages,temperature:0.6,top_p:0.9,max_tokens:1200,reasoning_effort:'none',stream:true}),signal:activeController.signal});if(!response.ok){const errText=await response.text();let detail=errText;try{const j=JSON.parse(errText);detail=j.detail||j.title||j.message||j.error||errText;}catch{}throw new Error(detail||('HTTP '+response.status));}if(!response.body)throw new Error('Браузер не поддерживает потоковый ответ');const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',finished=false;while(!finished){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});const events=buffer.split(/\r?\n/);buffer=events.pop()||'';for(const line of events){if(!line.startsWith('data:'))continue;const payload=line.slice(5).trim();if(!payload)continue;if(payload==='[DONE]'){finished=true;break;}let chunk;try{chunk=JSON.parse(payload);}catch{continue;}if(chunk.error)throw new Error(chunk.error.message||JSON.stringify(chunk.error));const delta=chunk.choices?.[0]?.delta?.content;if(typeof delta==='string'&&delta){answer+=delta;wait.innerHTML=renderMarkdown(answer);box.scrollTop=box.scrollHeight;}}}if(buffer.startsWith('data:')){const payload=buffer.slice(5).trim();if(payload&&payload!=='[DONE]'){try{const chunk=JSON.parse(payload);const delta=chunk.choices?.[0]?.delta?.content;if(typeof delta==='string')answer+=delta;}catch{}}}if(!answer)throw new Error('Поток завершился без текста.');wait.innerHTML=renderMarkdown(answer);history.push({role:'user',content:question},{role:'assistant',content:answer});if(history.length>20)history.splice(0,2);}catch(err){if(err.name==='AbortError'){wait.textContent=answer?'Генерация остановлена. Показана часть ответа выше.':'Генерация остановлена.';}else{wait.textContent='Не удалось получить ответ от NVIDIA: '+err.message;}}finally{activeController=null;form.classList.remove('generating');send.disabled=false;input.focus();}});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+})();
+</script>
+</body></html>
