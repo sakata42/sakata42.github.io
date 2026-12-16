@@ -35,18 +35,20 @@ footer{max-width:1450px;margin:40px auto 0;padding:20px 26px 35px;color:var(--mu
 .mode-picker .mode-footnote{font-size:11px;color:#828da5;margin:20px 0 0}
 .mode-picker .mode-close{position:absolute;right:17px;top:15px;border:0;background:transparent;color:#cbd2e2;font-size:27px;cursor:pointer}
 @media(max-width:520px){.mode-picker{padding:25px 18px}.mode-options{grid-template-columns:1fr}.mode-option{min-height:140px}.mode-option strong{margin:12px 0 6px}}#gtaModeOverlay{display:none!important}
-/* Interactive Rubik cube in the hero */
-.hero .rubik-widget{filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:0 0 165px;min-width:155px}
-#gamehub-rubik{width:161px;height:133px;background:transparent!important;--twisty-player-control-panel-height:0px;touch-action:none;cursor:grab;display:block}
-#gamehub-rubik:active{cursor:grabbing}
-#rubik-fullscreen{position:fixed;inset:0;z-index:2500;display:none;align-items:center;justify-content:center;background:rgba(5,7,14,.96);padding:24px}
+/* Clickable Rubik shortcut in the header + playable modal */
+.rubik-launch{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;padding:5px;border:1px solid #ffffff22;border-radius:12px;background:#202330;cursor:pointer;transition:border-color .15s,transform .15s}
+.rubik-launch:hover{border-color:var(--accent2);transform:translateY(-1px)}
+.rubik-launch svg{width:34px;height:34px;display:block}
+#rubik-fullscreen{position:fixed;inset:0;z-index:2500;display:none;align-items:center;justify-content:center;background:rgba(5,7,14,.94);padding:20px}
 #rubik-fullscreen.open{display:flex}
-#rubik-fullscreen .rubik-stage{width:min(94vw,900px);height:min(82vh,760px);display:flex;align-items:center;justify-content:center;pointer-events:auto}
-#rubik-fullscreen #gamehub-rubik{width:min(82vw,760px);height:min(76vh,700px);pointer-events:auto;touch-action:none;cursor:grab}
-#rubik-fullscreen-close{z-index:2502}
-#rubik-fullscreen-close{position:absolute;top:20px;right:24px;width:48px;height:48px;border:1px solid #ffffff35;border-radius:50%;background:#202437;color:#fff;font-size:27px;cursor:pointer}
+#rubik-fullscreen .rubik-dialog{position:relative;width:min(92vw,720px);height:min(88vh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(145deg,#22243a,#141620);box-shadow:0 24px 90px #000b;padding:48px 18px 22px}
+#rubik-fullscreen .rubik-title{position:absolute;top:17px;left:22px;margin:0;font-size:18px;font-weight:800}
+#rubik-stage{width:min(78vw,560px);height:min(68vh,560px);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#gamehub-rubik{width:100%;height:100%;max-width:560px;max-height:560px;background:transparent!important;--twisty-player-control-panel-height:0px;touch-action:none;cursor:grab;display:block;pointer-events:auto}
+#gamehub-rubik:active{cursor:grabbing}
+#rubik-fullscreen-close{position:absolute;top:12px;right:14px;width:42px;height:42px;border:1px solid #ffffff35;border-radius:50%;background:#202437;color:#fff;font-size:25px;cursor:pointer}
 #rubik-fullscreen-close:hover{background:#343b55}
-@media(max-width:700px){.hero .rubik-widget{flex-basis:116px;min-width:108px}#gamehub-rubik{width:105px;height:96px}#rubik-fullscreen{padding:10px}#rubik-fullscreen .rubik-stage{width:96vw;height:76vh}#rubik-fullscreen-close{top:12px;right:12px}}
+@media(max-width:700px){.head{gap:10px;padding:12px 14px}.rubik-launch{width:40px;height:40px;flex-basis:40px}.rubik-launch svg{width:30px;height:30px}#rubik-fullscreen{padding:8px}#rubik-fullscreen .rubik-dialog{width:96vw;height:86vh;padding:48px 8px 12px;border-radius:14px}#rubik-stage{width:90vw;height:70vh}#rubik-fullscreen-close{top:8px;right:8px}}
 /* Popular ranking and expandable game franchises */
 .series-page-link{grid-column:1/-1;display:inline-flex;width:max-content;max-width:100%;margin:12px 0 0;padding:9px 13px;border:1px solid #7569b8;border-radius:9px;color:#d8d0ff;text-decoration:none;font-size:13px;font-weight:700}.series-page-link:hover{background:#ffffff12}
 body.series-page header,body.series-page .hero,body.series-page main>.section-head:first-of-type,body.series-page #featured,body.series-page #filters{display:none!important}body.series-page main{padding-top:24px}
@@ -65,18 +67,21 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
 <body>
 <header><div class="head">
  <a class="brand" href="./" title="Обновить страницу" aria-label="GameHub — обновить страницу">GAME<span>HUB</span></a>
+ <button class="rubik-launch" id="rubik-launch" type="button" aria-label="Открыть кубик Рубика" title="Собрать кубик Рубика">
+  <svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M24 3 43 13.5v21L24 45 5 34.5v-21Z" fill="#22283a" stroke="#e9e9f4" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 3v21L5 13.5M24 24l19-10.5M24 24v21" fill="none" stroke="#e9e9f4" stroke-width="1.5"/><path d="m8 15 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#ef4444" stroke="#161923" stroke-width="1"/><path d="m19 8 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#22c55e" stroke="#161923" stroke-width="1"/><path d="m30 15 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#3b82f6" stroke="#161923" stroke-width="1"/><path d="m8 27 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#facc15" stroke="#161923" stroke-width="1"/><path d="m19 20 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#f8fafc" stroke="#161923" stroke-width="1"/><path d="m30 27 5-2.8 5 2.8v5.6l-5 2.8-5-2.8Z" fill="#f97316" stroke="#161923" stroke-width="1"/></svg>
+ </button>
  <div class="searchbox"><input id="search" type="search" placeholder="Поиск игр..." autocomplete="off"><select id="sort"><option value="popular">Сначала популярные</option><option value="name">По названию</option><option value="new">По ID</option></select></div>
  <button class="topbtn" id="settings">⚙ Настройки</button>
 </div></header>
 <main>
- <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div><div class="hero-icon rubik-widget" aria-label="Интерактивный кубик Рубика">
-  <div id="gamehub-rubik" role="application" aria-label="Кубик Рубика: перетаскивай грани, чтобы поворачивать их"></div>
-  
- </div></section>
- <div id="rubik-fullscreen" role="dialog" aria-modal="true" aria-label="Кубик Рубика на весь экран">
+ <section class="hero"><div><h1>Играй прямо в браузере</h1><p>Коллекция браузерных игр. Выбирай игру и запускай в один клик.</p></div></section>
+ <div id="rubik-fullscreen" role="dialog" aria-modal="true" aria-label="Собрать кубик Рубика">
+  <div class="rubik-dialog">
+   <h2 class="rubik-title">Кубик Рубика</h2>
    <button id="rubik-fullscreen-close" type="button" aria-label="Закрыть кубик">×</button>
-   <div class="rubik-stage" id="rubik-stage"></div>
+   <div id="rubik-stage"></div>
   </div>
+ </div>
   <div class="section-head"><h2>Вам может понравится</h2><span class="count" id="featuredCount"></span></div>
  <div class="grid" id="featured"><div class="loading">Загружаем игры...</div></div>
  <div class="section-head"><h2>Все игры</h2><span class="count" id="allCount"></span></div>
@@ -105,14 +110,13 @@ body.series-page header,body.series-page .hero,body.series-page main>.section-he
 <script type="module">
 import { TwistyPlayer } from "https://cdn.cubing.net/v0/js/cubing/twisty";
 
-const host = document.querySelector(".rubik-widget");
 const stage = document.getElementById("rubik-stage");
 const overlay = document.getElementById("rubik-fullscreen");
 const closeButton = document.getElementById("rubik-fullscreen-close");
+const launchButton = document.getElementById("rubik-launch");
 let rubik = null;
-let isFullscreen = false;
+let isOpen = false;
 
-// Локальная генерация корректной последовательности ходов — без второго CDN-модуля.
 function makeScramble() {
   const faces = ["R", "L", "U", "D", "F", "B"];
   const suffixes = ["", "'", "2"];
@@ -127,26 +131,24 @@ function makeScramble() {
   return moves.join(" ");
 }
 
-function openRubikFullscreen() {
-  if (!rubik || isFullscreen) return;
-  isFullscreen = true;
-  stage.appendChild(rubik);
+function openRubik() {
+  if (!rubik || isOpen) return;
+  isOpen = true;
   overlay.classList.add("open");
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
-function closeRubikFullscreen() {
-  if (!rubik || !isFullscreen) return;
-  isFullscreen = false;
-  host.appendChild(rubik);
+function closeRubik() {
+  if (!isOpen) return;
+  isOpen = false;
   overlay.classList.remove("open");
   document.body.style.overflow = "";
+  launchButton?.focus();
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
-
 function initRubik() {
   try {
-    if (!host || !stage || !overlay) throw new Error("Не найдены контейнеры кубика");
+    if (!stage || !overlay || !launchButton) throw new Error("Не найдены элементы кубика");
     rubik = new TwistyPlayer({
       puzzle: "3x3x3",
       background: "none",
@@ -157,23 +159,20 @@ function initRubik() {
       experimentalSetupAlg: makeScramble()
     });
     rubik.id = "gamehub-rubik";
-    rubik.setAttribute("aria-label", "Кубик Рубика: перетаскивай грани, чтобы поворачивать их");
-    host.replaceChildren(rubik);
-    rubik.addEventListener("dblclick", event => {
-      event.preventDefault();
-      openRubikFullscreen();
-    });
+    rubik.setAttribute("aria-label", "Перетаскивай грани кубика мышью или пальцем, чтобы собирать его");
+    stage.replaceChildren(rubik);
   } catch (error) {
     console.error("Не удалось запустить кубик Рубика:", error);
-    if (host) host.textContent = "Не удалось загрузить кубик. Обнови страницу.";
+    if (stage) stage.textContent = "Не удалось загрузить кубик. Проверь подключение и обнови страницу.";
   }
 }
-closeButton?.addEventListener("click", closeRubikFullscreen);
+launchButton?.addEventListener("click", openRubik);
+closeButton?.addEventListener("click", closeRubik);
 overlay?.addEventListener("click", event => {
-  if (event.target === overlay) closeRubikFullscreen();
+  if (event.target === overlay) closeRubik();
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && isFullscreen) closeRubikFullscreen();
+  if (event.key === "Escape" && isOpen) closeRubik();
 });
 initRubik();
 </script>
