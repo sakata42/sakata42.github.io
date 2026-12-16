@@ -146,7 +146,8 @@ async function initRubik() {
     });
     rubik.id = "gamehub-rubik";
     rubik.setAttribute("aria-label", "Кубик Рубика: перетаскивай грани, чтобы поворачивать их");
-    host.appendChild(rubik);
+    // Заменяем стартовый placeholder самим TwistyPlayer: иначе остаётся второй пустой кубик с тем же id.
+    host.replaceChildren(rubik);
     rubik.addEventListener("dblclick", event => {
       event.preventDefault();
       openRubikFullscreen();
