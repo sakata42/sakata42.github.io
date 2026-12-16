@@ -389,33 +389,14 @@ function launchGta5(mode){const url='https://gta5.wasmarcade.com/?mode=story';op
  $('overlay').classList.add('show'); document.body.style.overflow='hidden';
  if(g.pvzWeb){frame.removeAttribute('sandbox');frame.setAttribute('allow','autoplay; fullscreen; gamepad; keyboard; clipboard-read; clipboard-write');frame.src=url;gameNotice.textContent='Plants vs. Zombies загружается во встроенном окне GameHub.';return;}if(g.subwaySurfers){frame.removeAttribute('sandbox');frame.setAttribute('allow','autoplay; fullscreen; gamepad; keyboard; clipboard-read; clipboard-write');frame.src=url;gameNotice.textContent='Subway Surfers: Barcelona загружается во встроенном окне GameHub. При первом запуске подгружаются игровые файлы.';return;}if(g.shadowFight2){frame.src=url;gameNotice.textContent='Shadow Fight 2 загружается во встроенном окне GameHub.';return;}if(g.geometryDash){frame.src=url;gameNotice.textContent='Geometry Dash запущена во встроенном окне GameHub.';return;}
  if(typeof g.url==='string'&&g.url.startsWith('{HTML_URL}/')){frame.src=url;gameNotice.textContent='Игра GN Math открыта во встроенном окне. Кнопка «Новая вкладка» откроет её отдельно.';return;}if(g.directFrame){window.open(url,'_blank','noopener');$('gameNotice').textContent='Game opened in a new tab. Allow pop-ups for GameHub if needed.';return;}
- // Игры из общего HTML-каталога сначала открываем через Blob:
- // это позволяет встроить страницы, которые запрещают обычный iframe.
- // Для внешних сайтов и игр с WASM используем прямой iframe.
+ // Загружаем HTML-игры напрямую: Blob-копия меняет origin на
+ // opaque origin и ломает загрузку модулей, WASM и связанных ресурсов.
  if(requestId!==openRequestId)return;
  frame.removeAttribute('sandbox');
  frame.setAttribute('allow','autoplay; fullscreen; gamepad; keyboard; clipboard-read; clipboard-write');
- if(url.includes('cdn.jsdelivr.net/gh/freebuisness/html@')){
-  try{
-   const response=await fetch(url,{cache:'no-store'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   let html=await response.text();
-   if(requestId!==openRequestId)return;
-   const base=url.substring(0,url.lastIndexOf('/')+1);
-   if(/<base\b/i.test(html))html=html.replace(/<base\b([^>]*?)href=(['"])[^'"]*\2/i,(m,a,q)=>'<base'+a+'href='+q+base+q);
-   else if(/<head[^>]*>/i.test(html))html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+base+'">');
-   else html='<base href="'+base+'">'+html;
-   currentBlobUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
-   frame.src=currentBlobUrl;
-   gameNotice.textContent='Игра загружена во встроенное окно GameHub.';
-   return;
-  }catch(error){
-   if(requestId!==openRequestId)return;
-   console.warn('Не удалось встроить HTML-игру через резервный загрузчик:',error);
-  }
- }
  frame.src=url;
- gameNotice.textContent='Игра загружается во встроенном окне GameHub. Если окно пустое, нажми «Новая вкладка».';
+ gameNotice.textContent='Игра загружается во встроенном окне GameHub. Если сайт запрещает встраивание, нажми «Новая вкладка».';
+
 }
 function closeGame(){
  openRequestId++; $('overlay').classList.remove('show'); $('gtaModeOverlay').classList.remove('show'); $('frame').src='about:blank'; $('frame').removeAttribute('srcdoc'); $('frame').removeAttribute('sandbox'); $('frame').setAttribute('allow','autoplay; fullscreen; gamepad; keyboard; clipboard-read; clipboard-write');
