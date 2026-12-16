@@ -317,7 +317,7 @@ const POPULARITY_RULES=[
  {score:760,re:/quake|wolfenstein|bioshock|borderlands|diablo|starcraft|warcraft|world of warcraft|age of empires|civilization|command and conquer|plants vs|bloons|the binding of isaac|spelunky|stardew valley|don't starve|celeste|dead cells|limbo|inside|papers, please|hotline miami|osu!?|osu/i},
  {score:670,re:/sonic|mortal|battlefield|medal of honor|prince of persia|splinter cell|hitman|prototype|saints row|mafia|the warriors|spider[- ]man|batman|lego|simcity|the sims|tycoon|worms|worms|worms/i},
  {score:570,re:/flash|kongregate|newgrounds|armor games| miniclip|papa.?s|bloons|run 3|fireboy|icegirl|duck life|fancy pants|super meat boy|world.?s hardest game|learn to fly|age of war|stick war|swords and sandals|mutilate a doll|happy wheels|line rider/i}
-];
+].sort((a,b)=>b.score-a.score);
 function popularityScore(g){const n=(g.name||'').normalize('NFKD').toLowerCase();for(const rule of POPULARITY_RULES)if(rule.re.test(n))return rule.score;return 100;}
 const seriesRules=[
    {name:'Серия DADISH',icon:'🥕',re:/^(?:dadish\b|daily dadish\b)/i},
@@ -444,17 +444,26 @@ function render(){
    members.forEach(g=>{grouped.add(g);autoGrouped.add(g);});
    seriesGroups.push({rule:{name:title,icon:'🎮'},members});
   }
-  if(!activeFilter.startsWith('series:')&&!requestedSeries)list.filter(g=>!grouped.has(g)).forEach(g=>$('catalog').appendChild(makeCard(g)));
- seriesGroups.filter(({rule})=>!requestedSeries||slugifySeries(rule.name)===requestedSeries).forEach(({rule,members})=>{
-  const box=document.createElement('details');box.className='series-group';
-  const summary=document.createElement('summary');
-  const label=document.createElement('span');label.className='series-title';label.textContent=rule.icon+' '+rule.name;
-  const count=document.createElement('span');count.className='series-count';count.textContent=members.length+' игр';
-  summary.append(label,count);box.appendChild(summary);
-  const inner=document.createElement('div');inner.className='series-games';
-  members.forEach(g=>inner.appendChild(makeCard(g)));
-  box.appendChild(inner);$('catalog').appendChild(box);
- });
+  // Rank standalone games and franchise groups together, not in separate blocks.
+  const entries=[];
+  if(!activeFilter.startsWith('series:')&&!requestedSeries){
+   list.filter(g=>!grouped.has(g)).forEach(g=>entries.push({type:'game',game:g,score:popularityScore(g),name:g.name||''}));
+  }
+  seriesGroups.filter(({rule})=>!requestedSeries||slugifySeries(rule.name)===requestedSeries).forEach(({rule,members})=>{
+   entries.push({type:'series',rule,members,score:Math.max(...members.map(popularityScore)),name:rule.name||''});
+  });
+  entries.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+  entries.forEach(entry=>{
+   if(entry.type==='game'){$('catalog').appendChild(makeCard(entry.game));return;}
+   const box=document.createElement('details');box.className='series-group';
+   const summary=document.createElement('summary');
+   const label=document.createElement('span');label.className='series-title';label.textContent=entry.rule.icon+' '+entry.rule.name;
+   const count=document.createElement('span');count.className='series-count';count.textContent=entry.members.length+' ???';
+   summary.append(label,count);box.appendChild(summary);
+   const inner=document.createElement('div');inner.className='series-games';
+   entry.members.forEach(g=>inner.appendChild(makeCard(g)));
+   box.appendChild(inner);$('catalog').appendChild(box);
+  });
  if(!list.length){$('catalog').innerHTML='<div class="empty">В этой категории пока нет игр или совпадений по поиску.</div>';}
  
 if(requestedSeries){document.body.classList.add('series-page');const title=seriesGroups.find(({rule})=>slugifySeries(rule.name)===requestedSeries)?.rule.name||'Серия игр';const h=document.querySelectorAll('main > .section-head')[1]?.querySelector('h2');if(h)h.textContent=title;}
@@ -549,3 +558,5 @@ $('close').onclick=closeGame;$('gtaModeClose').onclick=()=>{$('gtaModeOverlay').
 })();
 </script>
 </body></html>
+
+[executed on device: DESKTOP-8ARO30E (1b082bbb-1db2-4b8f-9eed-1eff9ce5fa9e)]
