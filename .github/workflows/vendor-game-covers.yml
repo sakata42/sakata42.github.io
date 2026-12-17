@@ -19,17 +19,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Download and optimize cover library
+      - name: Download and optimize WASM Arcade covers
         run: |
           set -euo pipefail
           curl -L --fail --retry 3 https://codeload.github.com/freebuisness/covers/zip/refs/heads/main -o /tmp/covers.zip
           mkdir -p /tmp/source
           unzip -q /tmp/covers.zip -d /tmp/source
-          python -m pip install --quiet Pillow
+          python -m pip install --quiet Pillow requests
           python - <<'PY'
           from pathlib import Path
           from PIL import Image, ImageOps
-          import re
           root = next(Path('/tmp/source').glob('covers-*'))
           out = Path('covers/wasmarcade')
           out.mkdir(parents=True, exist_ok=True)
@@ -37,37 +36,86 @@ jobs:
           for p in root.rglob('*'):
               if not p.is_file() or p.suffix.lower() not in {'.png','.jpg','.jpeg','.webp','.gif'}:
                   continue
-              # This source library uses the original filename as the game-cover key.
               try:
                   with Image.open(p) as im:
                       im.seek(0)
                       im = ImageOps.exif_transpose(im).convert('RGB')
                       im.thumbnail((800, 600), Image.Resampling.LANCZOS)
-                      target = out / (p.stem + '.webp')
-                      im.save(target, 'WEBP', quality=82, method=6)
+                      im.save(out / (p.stem + '.webp'), 'WEBP', quality=82, method=6)
                       done += 1
               except Exception as e:
                   print(f'SKIP {p}: {e}')
-          print(f'Optimized {done} cover images')
+          print(f'Optimized {done} WASM covers')
           if done < 800:
               raise SystemExit(f'Expected at least 800 covers; got {done}')
           PY
-      - name: Point catalog covers to local files
+      - name: Download every other external cover into the site
         run: |
           python - <<'PY'
           from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit
+          from PIL import Image, ImageOps
+          from io import BytesIO
+          import hashlib, html, re
           p = Path('index.html')
-          s = p.read_text(encoding='utf-8')
-          old = "function coverUrl(g){const own=g.cover?.replace('{COVER_URL}',COVER_URL).replace('{HTML_URL}',HTML_URL)||'';if(own)return own;if(Number.isInteger(g.id)&&g.id>=100000&&g.id<101000)return './covers/wasmarcade/'+g.id+'.jpg';return ''}"
-          new = """function coverUrl(g){const raw=g.cover||'';if(raw.includes('{COVER_URL}/')){const name=raw.split('/').pop().replace(/\\.[^.]+$/,'.webp');return './covers/wasmarcade/'+name;}if(raw.startsWith('https://cdn.jsdelivr.net/gh/freebuisness/covers@main/')){const name=raw.split('/').pop().replace(/\\.[^.]+$/,'.webp');return './covers/wasmarcade/'+name;}if(Number.isInteger(g.id)&&g.id>=100000&&g.id<101000)return './covers/wasmarcade/'+g.id+'.jpg';return raw.replace('{HTML_URL}',HTML_URL).replace('{COVER_URL}',COVER_URL)}"""
-          if old not in s:
-              raise SystemExit('Could not find exact coverUrl function; refusing to alter the site.')
-          p.write_text(s.replace(old,new), encoding='utf-8')
+          source = p.read_text(encoding='utf-8')
+          urls = sorted(set(re.findall(r'["']cover["']\\s*:\\s*["'](https?://[^"']+)["']', source)))
+          out = Path('covers/external')
+          out.mkdir(parents=True, exist_ok=True)
+          print(f'Found {len(urls)} unique external cover URLs')
+          def download(url):
+              key = hashlib.sha1(url.encode()).hexdigest()
+              target = out / (key + '.webp')
+              if target.exists():
+                  return url, './covers/external/' + target.name, True
+              try:
+                  req = Request(url, headers={'User-Agent':'Mozilla/5.0 GameHub cover mirror'})
+                  with urlopen(req, timeout=25) as response:
+                      data = response.read(12 * 1024 * 1024 + 1)
+                  if len(data) > 12 * 1024 * 1024:
+                      raise ValueError('image too large')
+                  with Image.open(BytesIO(data)) as im:
+                      im.seek(0)
+                      im = ImageOps.exif_transpose(im).convert('RGB')
+                      im.thumbnail((800, 600), Image.Resampling.LANCZOS)
+                      im.save(target, 'WEBP', quality=82, method=6)
+                  return url, './covers/external/' + target.name, True
+              except Exception as e:
+                  # A local, readable fallback is better than a broken remote image.
+                  svg = out / (key + '.svg')
+                  label = html.escape(Path(urlsplit(url).path).stem.replace('-', ' ').replace('_', ' ')[:48] or 'Game cover')
+                  svg.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#29264d"/><stop offset="1" stop-color="#111827"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="400" y="285" fill="#fff" font-family="Arial,sans-serif" font-size="38" font-weight="700" text-anchor="middle">{label}</text><text x="400" y="345" fill="#a9a4d8" font-family="Arial,sans-serif" font-size="17" letter-spacing="5" text-anchor="middle">GAMEHUB</text></svg>', encoding='utf-8')
+                  print(f'FALLBACK {url}: {e}')
+                  return url, './covers/external/' + svg.name, False
+          replacements = {}
+          ok = failed = 0
+          with ThreadPoolExecutor(max_workers=16) as pool:
+              futures = [pool.submit(download, u) for u in urls]
+              for future in as_completed(futures):
+                  url, local, success = future.result()
+                  replacements[url] = local
+                  if success: ok += 1
+                  else: failed += 1
+          for url, local in replacements.items():
+              source = source.replace(url, local)
+          p.write_text(source, encoding='utf-8')
+          print(f'Local external covers: {ok} downloaded, {failed} replaced with local fallback')
+          # Every cover field must now be local or a known local catalog token.
+          remaining = re.findall(r'["']cover["']\\s*:\\s*["'](https?://[^"']+)["']', source)
+          if remaining:
+              raise SystemExit(f'{len(remaining)} external cover URLs remain')
           PY
+      - name: Verify local cover references
+        run: |
+          test -f covers/wasmarcade/915.svg
+          test -f covers/wasmarcade/0.webp
+          test -d covers/external
       - name: Commit local covers
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add covers/wasmarcade index.html
-          git commit -m "Vendor and optimize game covers locally" || echo "No changes to commit"
+          git add covers/wasmarcade covers/external index.html
+          git commit -m "Vendor all game covers locally" || echo "No changes to commit"
           git push
