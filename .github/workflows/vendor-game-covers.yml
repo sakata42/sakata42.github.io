@@ -1,0 +1,73 @@
+name: Vendor game covers locally
+
+on:
+  push:
+    paths:
+      - '.github/workflows/vendor-game-covers.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and optimize cover library
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 https://codeload.github.com/freebuisness/covers/zip/refs/heads/main -o /tmp/covers.zip
+          mkdir -p /tmp/source
+          unzip -q /tmp/covers.zip -d /tmp/source
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          import re
+          root = next(Path('/tmp/source').glob('covers-*'))
+          out = Path('covers/wasmarcade')
+          out.mkdir(parents=True, exist_ok=True)
+          done = 0
+          for p in root.rglob('*'):
+              if not p.is_file() or p.suffix.lower() not in {'.png','.jpg','.jpeg','.webp','.gif'}:
+                  continue
+              # This source library uses the original filename as the game-cover key.
+              try:
+                  with Image.open(p) as im:
+                      im.seek(0)
+                      im = ImageOps.exif_transpose(im).convert('RGB')
+                      im.thumbnail((800, 600), Image.Resampling.LANCZOS)
+                      target = out / (p.stem + '.webp')
+                      im.save(target, 'WEBP', quality=82, method=6)
+                      done += 1
+              except Exception as e:
+                  print(f'SKIP {p}: {e}')
+          print(f'Optimized {done} cover images')
+          if done < 800:
+              raise SystemExit(f'Expected at least 800 covers; got {done}')
+          PY
+      - name: Point catalog covers to local files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = "function coverUrl(g){const own=g.cover?.replace('{COVER_URL}',COVER_URL).replace('{HTML_URL}',HTML_URL)||'';if(own)return own;if(Number.isInteger(g.id)&&g.id>=100000&&g.id<101000)return './covers/wasmarcade/'+g.id+'.jpg';return ''}"
+          new = """function coverUrl(g){const raw=g.cover||'';if(raw.includes('{COVER_URL}/')){const name=raw.split('/').pop().replace(/\\.[^.]+$/,'.webp');return './covers/wasmarcade/'+name;}if(raw.startsWith('https://cdn.jsdelivr.net/gh/freebuisness/covers@main/')){const name=raw.split('/').pop().replace(/\\.[^.]+$/,'.webp');return './covers/wasmarcade/'+name;}if(Number.isInteger(g.id)&&g.id>=100000&&g.id<101000)return './covers/wasmarcade/'+g.id+'.jpg';return raw.replace('{HTML_URL}',HTML_URL).replace('{COVER_URL}',COVER_URL)}"""
+          if old not in s:
+              raise SystemExit('Could not find exact coverUrl function; refusing to alter the site.')
+          p.write_text(s.replace(old,new), encoding='utf-8')
+          PY
+      - name: Commit local covers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add covers/wasmarcade index.html
+          git commit -m "Vendor and optimize game covers locally" || echo "No changes to commit"
+          git push
