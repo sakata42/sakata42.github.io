@@ -61,7 +61,7 @@ jobs:
           import hashlib, html, re
           p = Path('index.html')
           source = p.read_text(encoding='utf-8')
-          urls = sorted(set(re.findall(r'["']cover["']\\s*:\\s*["'](https?://[^"']+)["']', source)))
+          urls = sorted(set(re.findall(r"""["']cover["']\s*:\s*["'](https?://[^"']+)["']""", source)))
           out = Path('covers/external')
           out.mkdir(parents=True, exist_ok=True)
           print(f'Found {len(urls)} unique external cover URLs')
@@ -103,7 +103,7 @@ jobs:
           p.write_text(source, encoding='utf-8')
           print(f'Local external covers: {ok} downloaded, {failed} replaced with local fallback')
           # Every cover field must now be local or a known local catalog token.
-          remaining = re.findall(r'["']cover["']\\s*:\\s*["'](https?://[^"']+)["']', source)
+          remaining = re.findall(r"""["']cover["']\s*:\s*["'](https?://[^"']+)["']""", source)
           if remaining:
               raise SystemExit(f'{len(remaining)} external cover URLs remain')
           PY
