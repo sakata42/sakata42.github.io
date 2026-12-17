@@ -456,7 +456,7 @@ featured.sort((a,b)=>(featuredRank.get((a.name||'').toLowerCase())??999)-(featur
 function launchGta5(mode){const url='https://gta5.wasmarcade.com/?mode=story';openRequestId++;currentUrl=url;if(currentBlobUrl){URL.revokeObjectURL(currentBlobUrl);currentBlobUrl=''}window.open(url,'_blank','noopener,noreferrer');status.textContent='Grand Theft Auto V открывается в новой вкладке';}async function openGame(g){
  if(g.gta5Mode){launchGta5('story');return;}
  const requestId=++openRequestId,url=gameUrl(g); if(!url)return;
- if(g.id===120114 || /^(?:nfs:|need for speed:?)\\s*most wanted$/i.test((g.name||'').trim())){window.location.href=url;return;}
+ if(g.id===120114 || /^(?:nfs:|need for speed:?)\\s*most wanted$/i.test((g.name||'').trim())){currentUrl=url;if(currentBlobUrl){URL.revokeObjectURL(currentBlobUrl);currentBlobUrl=''}$('gameTitle').textContent=g.name;$('gameNotice').textContent='Need for Speed: Most Wanted загружается внутри GameHub. Первая загрузка может занять время (около 2 ГБ).';$('frame').removeAttribute('sandbox');$('frame').setAttribute('allow','autoplay; fullscreen; gamepad; keyboard; clipboard-read; clipboard-write');$('frame').src=url;$('overlay').classList.add('show');document.body.style.overflow='hidden';return;}
  if(g.directFrame||g.fallout2Web){currentUrl=url;window.open(url,'_blank','noopener,noreferrer');status.textContent=g.name+' открывается в новой вкладке';return;}
  currentUrl=url;
  if(currentBlobUrl){URL.revokeObjectURL(currentBlobUrl);currentBlobUrl=''}
